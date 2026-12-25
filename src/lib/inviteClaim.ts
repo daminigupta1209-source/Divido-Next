@@ -202,7 +202,7 @@ export interface ClaimInviteSpotParams {
   // Session profile name, already extracted via
   // `titleCaseName(session.user.user_metadata.full_name || ...name || '')`.
   profileName: string;
-  // `localStorage.divido_username`, passed in because this module never
+  // `localStorage.fussky_username`, passed in because this module never
   // touches storage. Used only when `profileName` is empty, exactly like the
   // original inline logic.
   fallbackUsername?: string;

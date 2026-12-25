@@ -84,12 +84,12 @@ export const GroupsView: React.FC<GroupsViewProps> = ({
   // The home screen has no group open, so the flat `me` is just the user's
   // global first name — which may not match the name they claimed inside a
   // given group. Resolve each group's own claimed identity (the same
-  // divido_identity_<id> key App uses to derive `me` inside a group) so the
+  // fussky_identity_<id> key App uses to derive `me` inside a group) so the
   // card and filter read the correct member's balance. Without this the lookup
   // misses and the card wrongly shows "Settled Up" even with a real balance.
   const myNameInGroup = (gId: string | number): string => {
     try {
-      const claim = localStorage.getItem(`divido_identity_${gId}`);
+      const claim = localStorage.getItem(`fussky_identity_${gId}`);
       if (claim) return claim;
     } catch { /* localStorage unavailable */ }
     return me;

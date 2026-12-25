@@ -31,9 +31,9 @@ function safeLazy<T extends React.ComponentType<any>>(
         msg.includes('Failed to fetch');
 
       if (isChunkError && typeof window !== 'undefined') {
-        const reloaded = sessionStorage.getItem('divido_chunk_reloaded');
+        const reloaded = sessionStorage.getItem('fussky_chunk_reloaded');
         if (!reloaded) {
-          sessionStorage.setItem('divido_chunk_reloaded', '1');
+          sessionStorage.setItem('fussky_chunk_reloaded', '1');
           window.location.reload();
           return new Promise<never>(() => {});
         }
@@ -137,7 +137,7 @@ import {
 const inviteSupabase = supabase as unknown as InviteSupabaseLike;
 
 // Who the invite resolver should treat as signed in: the real Supabase session
-// only. The `userEmail` state is seeded from localStorage `divido_email`, which
+// only. The `userEmail` state is seeded from localStorage `fussky_email`, which
 // outlives an expired session — trusting it sent signed-out visitors into the
 // signed-in path, where RLS-denied reads looked like a deleted group and wiped
 // the invite before Google sign-in. The e2e mock login (no real session) is
@@ -146,8 +146,8 @@ const sessionEmailForInvite = (session: { user?: { email?: string | null } | nul
   const email = session?.user?.email || '';
   if (email) return email;
   try {
-    if (import.meta.env.DEV && localStorage.getItem('divido_e2e_testing') === 'true' && localStorage.getItem('divido_force_logged_out') !== 'true') {
-      return localStorage.getItem('divido_mock_email') || 'e2e-test-guest@divido.app';
+    if (import.meta.env.DEV && localStorage.getItem('fussky_e2e_testing') === 'true' && localStorage.getItem('fussky_force_logged_out') !== 'true') {
+      return localStorage.getItem('fussky_mock_email') || 'e2e-test-guest@divido.app';
     }
   } catch { /* storage unavailable */ }
   return '';
@@ -173,9 +173,9 @@ const getSavedUiState = () => {
     }
     const param = urlParams.get('joinGroupId');
     if (param && param !== 'STANDALONE') {
-      const storedGroups = localStorage.getItem('divido_groups');
-      const myEmail = localStorage.getItem('divido_email')?.toLowerCase() || null;
-      let me = localStorage.getItem('divido_me') || 'Me';
+      const storedGroups = localStorage.getItem('fussky_groups');
+      const myEmail = localStorage.getItem('fussky_email')?.toLowerCase() || null;
+      let me = localStorage.getItem('fussky_me') || 'Me';
       if (storedGroups) {
         const parsed = JSON.parse(storedGroups);
         const localMatch = parsed.find((g: any) => String(g.id) === String(param));
@@ -193,7 +193,7 @@ const getSavedUiState = () => {
     // on top — never resume a stale cached detail view underneath it.
     if (urlParams.get('invite')) return { view: 'summary', selectedId: null };
     try {
-      const savedRaw = localStorage.getItem('divido_pending_join');
+      const savedRaw = localStorage.getItem('fussky_pending_join');
       if (savedRaw) {
         const saved = JSON.parse(savedRaw);
         if (saved?.invite && (!saved.ts || Date.now() - saved.ts < 15 * 60 * 1000)) {
@@ -205,7 +205,7 @@ const getSavedUiState = () => {
     if (st && st._divido && st.uiState) {
       return st.uiState;
     }
-    const saved = sessionStorage.getItem('divido_ui_state');
+    const saved = sessionStorage.getItem('fussky_ui_state');
     if (saved) {
       return JSON.parse(saved);
     }
@@ -270,7 +270,7 @@ function App() {
   // back to answer the in-popup confirm (e.g. they close the app from the UPI
   // screen), we surface a gentle prompt on the NEXT open so the settle isn't lost.
   // Persisted so it survives an app kill; ignored if older than 24h.
-  const PENDING_PAY_KEY = 'divido_pending_pay';
+  const PENDING_PAY_KEY = 'fussky_pending_pay';
   type PendingPay = { name: string; gId: string | number | null; curr: string; amt: number; ts: number };
   const clearPendingPay = () => {
     try { localStorage.removeItem(PENDING_PAY_KEY); } catch { /* ignore */ }
@@ -350,10 +350,10 @@ function App() {
 
   const setShowExpModalSecure = (show: boolean) => {
     if (show && checkPastMemberAndShowRejoin(true)) return;
-    const hasClaimedIdentity = selectedId && localStorage.getItem(`divido_identity_${selectedId}`);
+    const hasClaimedIdentity = selectedId && localStorage.getItem(`fussky_identity_${selectedId}`);
     if (show && !userEmail && !hasClaimedIdentity) {
       alert('Secure Google Sign-In is required to add or edit expenses. Redirecting you to the Profile page to sign in securely!');
-      sessionStorage.setItem('divido_highlight_signin', 'true');
+      sessionStorage.setItem('fussky_highlight_signin', 'true');
       setView('profile');
       return;
     }
@@ -362,10 +362,10 @@ function App() {
 
   const setEditingExpenseSecure = (exp: Expense | null) => {
     if (exp && checkPastMemberAndShowRejoin(true)) return;
-    const hasClaimedIdentity = selectedId && localStorage.getItem(`divido_identity_${selectedId}`);
+    const hasClaimedIdentity = selectedId && localStorage.getItem(`fussky_identity_${selectedId}`);
     if (exp && !userEmail && !hasClaimedIdentity) {
       alert('Secure Google Sign-In is required to add or edit expenses. Redirecting you to the Profile page to sign in securely!');
-      sessionStorage.setItem('divido_highlight_signin', 'true');
+      sessionStorage.setItem('fussky_highlight_signin', 'true');
       setView('profile');
       return;
     }
@@ -384,21 +384,21 @@ function App() {
   };
 
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    const savedAuth = localStorage.getItem('divido_authenticated');
+    const savedAuth = localStorage.getItem('fussky_authenticated');
     if (savedAuth === 'true') return true;
-    const savedName = localStorage.getItem('divido_username');
+    const savedName = localStorage.getItem('fussky_username');
     if (savedName && savedName !== 'You' && savedName !== 'undefined') {
-      localStorage.setItem('divido_authenticated', 'true');
+      localStorage.setItem('fussky_authenticated', 'true');
       return true;
     }
     return false;
   });
   const [showDeleteAccountModal, setShowDeleteAccountModal] = useState<boolean>(false);
   const [userEmail, setUserEmail] = useState<string>(() => {
-    if (import.meta.env.DEV && localStorage.getItem('divido_e2e_testing') === 'true' && localStorage.getItem('divido_force_logged_out') !== 'true') {
-      return localStorage.getItem('divido_mock_email') || 'e2e-test-guest@divido.app';
+    if (import.meta.env.DEV && localStorage.getItem('fussky_e2e_testing') === 'true' && localStorage.getItem('fussky_force_logged_out') !== 'true') {
+      return localStorage.getItem('fussky_mock_email') || 'e2e-test-guest@divido.app';
     }
-    return localStorage.getItem('divido_email') || '';
+    return localStorage.getItem('fussky_email') || '';
   });
   const [feedback, setFeedback] = useState<string>('');
   
@@ -432,7 +432,7 @@ function App() {
       if (param && param !== 'STANDALONE') return true;
       // A multi-group `?invite=` link is also a real invite target.
       if (urlParams.get('invite')) return true;
-      const savedRaw = localStorage.getItem('divido_pending_join');
+      const savedRaw = localStorage.getItem('fussky_pending_join');
       if (savedRaw) {
         const saved = JSON.parse(savedRaw);
         if (saved?.groupId && (!saved.ts || Date.now() - saved.ts < 15 * 60 * 1000)) return true;
@@ -474,16 +474,16 @@ function App() {
   // card) render instead of the Login screen, so the invite opens right away.
   const [inviteSessionReady, setInviteSessionReady] = useState<boolean>(false);
   const [tempName, setTempName] = useState<string>(() => {
-    const saved = localStorage.getItem('divido_username');
+    const saved = localStorage.getItem('fussky_username');
     return saved && saved !== 'You' && saved !== 'undefined' ? saved : '';
   });
 
   const [userMetadata, setUserMetadata] = useState<Record<string, any>>(() => {
-    const saved = localStorage.getItem('divido_usermetadata');
+    const saved = localStorage.getItem('fussky_usermetadata');
     return saved && saved !== 'undefined' ? JSON.parse(saved) : {};
   });
   const [userName, setUserName] = useState<string>(() => {
-    const saved = localStorage.getItem('divido_username');
+    const saved = localStorage.getItem('fussky_username');
     return saved && saved !== 'undefined' ? saved : 'You';
   });
   // Logged-in user's Supabase auth id + a gate that blocks profile-saving until
@@ -513,7 +513,7 @@ function App() {
   // Dynamically resolve active identity (me) for the selected group (Tricount cookie fallback)
   const me = (() => {
     if (selectedId && selectedId !== 'STANDALONE') {
-      const activeClaim = localStorage.getItem(`divido_identity_${selectedId}`);
+      const activeClaim = localStorage.getItem(`fussky_identity_${selectedId}`);
       if (activeClaim) return activeClaim;
     }
     return userName.split(' ')[0];
@@ -573,8 +573,8 @@ function App() {
         };
       });
     };
-    window.addEventListener('divido-dismiss-person', handler);
-    return () => window.removeEventListener('divido-dismiss-person', handler);
+    window.addEventListener('fussky-dismiss-person', handler);
+    return () => window.removeEventListener('fussky-dismiss-person', handler);
   }, [me]);
 
   // Entering a group always defaults to the Activities tab. Keyed on selectedId
@@ -631,7 +631,7 @@ function App() {
   const [homeTabResetNonce, setHomeTabResetNonce] = useState(0);
 
   // When a name being added already exists elsewhere, ask whether it's the same
-  // person. "Same" links to that person's identity (via divido_person_link, which
+  // person. "Same" links to that person's identity (via fussky_person_link, which
   // the sync layer consumes on insert); "Different" gets a fresh id by default.
   // Declared here (above the history effects) so the back-gesture system can
   // register it and dismiss the prompt on a back-swipe.
@@ -704,7 +704,7 @@ function App() {
         setView('summary');
         setSelectedId(null);
         try {
-          sessionStorage.setItem('divido_ui_state', JSON.stringify({ ...getUiState(), view: 'summary', selectedId: null }));
+          sessionStorage.setItem('fussky_ui_state', JSON.stringify({ ...getUiState(), view: 'summary', selectedId: null }));
         } catch {}
         return;
       }
@@ -736,7 +736,7 @@ function App() {
         setConfirmState({ show: false });
 
         try {
-          sessionStorage.setItem('divido_ui_state', JSON.stringify(ui));
+          sessionStorage.setItem('fussky_ui_state', JSON.stringify(ui));
         } catch {}
       } else if (st && (st.dividoNonGroupProfile || st.dividoPersonalExpenses)) {
         // Back onto a Non-Group sub-screen's own entry: the sub-screen stays
@@ -762,7 +762,7 @@ function App() {
         const currentUi = getUiState();
         window.history.pushState({ _divido: true, uiState: currentUi }, '');
         try {
-          sessionStorage.setItem('divido_ui_state', JSON.stringify(currentUi));
+          sessionStorage.setItem('fussky_ui_state', JSON.stringify(currentUi));
         } catch {}
       }
     };
@@ -778,7 +778,7 @@ function App() {
       const initialUi = getUiState();
       window.history.replaceState({ _divido: true, uiState: initialUi }, '');
       try {
-        sessionStorage.setItem('divido_ui_state', JSON.stringify(initialUi));
+        sessionStorage.setItem('fussky_ui_state', JSON.stringify(initialUi));
       } catch {}
     }
 
@@ -804,7 +804,7 @@ function App() {
       setSelectedId(null);
       const homeUi = { ...getUiState(), view: 'summary', selectedId: null };
       window.history.replaceState({ _divido: true, uiState: homeUi }, '');
-      try { sessionStorage.setItem('divido_ui_state', JSON.stringify(homeUi)); } catch {}
+      try { sessionStorage.setItem('fussky_ui_state', JSON.stringify(homeUi)); } catch {}
       return;
     }
     import('@capacitor/app').then(({ App }) => App.minimizeApp()).catch(() => {});
@@ -894,7 +894,7 @@ function App() {
       // the clean screen.
       if (sameScreen && overlayCount(currentUi) > 0 && overlayCount(currentUi) === overlayCount(prev)) {
         window.history.replaceState({ _divido: true, uiState: currentUi }, '');
-        try { sessionStorage.setItem('divido_ui_state', JSON.stringify(currentUi)); } catch {}
+        try { sessionStorage.setItem('fussky_ui_state', JSON.stringify(currentUi)); } catch {}
         return;
       }
 
@@ -909,7 +909,7 @@ function App() {
         overlayCount(currentUi) === 0 && overlayCount(prev) === 0
       ) {
         window.history.replaceState({ _divido: true, uiState: currentUi }, '');
-        try { sessionStorage.setItem('divido_ui_state', JSON.stringify(currentUi)); } catch {}
+        try { sessionStorage.setItem('fussky_ui_state', JSON.stringify(currentUi)); } catch {}
         return;
       }
     }
@@ -919,13 +919,13 @@ function App() {
     // one, keeping its marker so back / menu-close behave.
     if (!cur?._divido && (cur?.dividoNonGroupProfile || cur?.dividoPersonalExpenses) && overlayCount(currentUi) === 0) {
       window.history.replaceState({ ...cur, _divido: true, uiState: currentUi }, '');
-      try { sessionStorage.setItem('divido_ui_state', JSON.stringify(currentUi)); } catch {}
+      try { sessionStorage.setItem('fussky_ui_state', JSON.stringify(currentUi)); } catch {}
       return;
     }
 
     window.history.pushState({ _divido: true, uiState: currentUi }, '');
     try {
-      sessionStorage.setItem('divido_ui_state', JSON.stringify(currentUi));
+      sessionStorage.setItem('fussky_ui_state', JSON.stringify(currentUi));
     } catch {}
   }, [
     view, selectedId, groupDetailTab, showExpModal, showSettleModal, showAddFriendModal,
@@ -1118,9 +1118,9 @@ function App() {
       // 4. Local identity (if this device is the renamed person)
       const cleanMe = me.replace(/\s*\(me\)$/i, '').replace(/\s*\(Left\)$/i, '').toLowerCase();
       const cleanOld = oldName.replace(/\s*\(me\)$/i, '').replace(/\s*\(Left\)$/i, '').toLowerCase();
-      if (cleanOld === cleanMe || localStorage.getItem(`divido_identity_${groupId}`) === oldName) {
-        localStorage.setItem(`divido_identity_${groupId}`, newName);
-        localStorage.setItem('divido_username', newName);
+      if (cleanOld === cleanMe || localStorage.getItem(`fussky_identity_${groupId}`) === oldName) {
+        localStorage.setItem(`fussky_identity_${groupId}`, newName);
+        localStorage.setItem('fussky_username', newName);
         setUserName(newName);
       }
 
@@ -1234,7 +1234,7 @@ function App() {
     // + amount on their own lines for "Pay UPI ID". No upi:// link: UPI apps
     // decline link-launched payments to a personal UPI ID (every variant tested fails).
     // `link` opens the group's (or Non-Group's) Activities on Fussky.
-    const myUpi = (localStorage.getItem('divido_global_upi_id') || userMetadata[me]?.upiId || '').trim();
+    const myUpi = (localStorage.getItem('fussky_global_upi_id') || userMetadata[me]?.upiId || '').trim();
     const isINR = curr === '₹';
     const baseMsg = `Hey ${friendName}, just a quick reminder to settle our net balance of ${curr}${amt.toFixed(2)} on Fussky. Thank you!\n\nSee the details: ${link}`;
     const shareMessage = (myUpi && isINR)
@@ -1285,8 +1285,8 @@ function App() {
 
   const [groups, setGroups] = useState<Group[]>(() => {
     try {
-      const saved = localStorage.getItem('divido_groups');
-      const savedName = localStorage.getItem('divido_username');
+      const saved = localStorage.getItem('fussky_groups');
+      const savedName = localStorage.getItem('fussky_username');
       const dName = savedName && savedName !== 'undefined' ? savedName : 'You';
       const myFirstName = dName.split(' ')[0];
       const parsed = saved && saved !== 'undefined' ? JSON.parse(saved) : [];
@@ -1314,7 +1314,7 @@ function App() {
 
   const [expenses, setExpenses] = useState<Expense[]>(() => {
     try {
-      const saved = localStorage.getItem('divido_expenses');
+      const saved = localStorage.getItem('fussky_expenses');
       const parsed = saved && saved !== 'undefined' ? JSON.parse(saved) : [];
       return parsed.filter((e: any) => !isLegacyRenameLog(e)).map((e: any) => {
         const splitters = ensureArray(e.splitters);
@@ -1412,7 +1412,7 @@ function App() {
 
     // Update the account display name immediately.
     setUserName(cleanNew);
-    localStorage.setItem('divido_username', cleanNew);
+    localStorage.setItem('fussky_username', cleanNew);
 
     // Propagate: your profile name is your identity, so rename YOUR OWN entry in
     // every group you belong to — member row AND your references in past
@@ -1426,7 +1426,7 @@ function App() {
       // This device's current name in the group: the per-group claimed identity,
       // else the member whose hidden identity resolves to my email.
       let oldName = '';
-      try { oldName = localStorage.getItem(`divido_identity_${g.id}`) || ''; } catch { /* ignore */ }
+      try { oldName = localStorage.getItem(`fussky_identity_${g.id}`) || ''; } catch { /* ignore */ }
       if (!oldName && myEmail) {
         const mi = g.memberIdentities || {};
         const match = (g.members || []).find((m) => (mi[m] || '').toLowerCase() === myEmail);
@@ -1458,8 +1458,8 @@ function App() {
       const items: { groupId: string; claimedName: string }[] = [];
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (!key || !key.startsWith('divido_identity_')) continue;
-        const groupId = key.replace('divido_identity_', '');
+        if (!key || !key.startsWith('fussky_identity_')) continue;
+        const groupId = key.replace('fussky_identity_', '');
         const claimedName = localStorage.getItem(key);
         if (groupId && groupId !== 'STANDALONE' && claimedName) {
           items.push({ groupId, claimedName });
@@ -1517,10 +1517,10 @@ function App() {
       if (!error && data) {
         if (data.full_name) {
           setUserName(data.full_name);
-          localStorage.setItem('divido_username', data.full_name);
+          localStorage.setItem('fussky_username', data.full_name);
         }
         const key = (data.full_name || userName).split(' ')[0];
-        if (data.upi_id) localStorage.setItem('divido_global_upi_id', data.upi_id);
+        if (data.upi_id) localStorage.setItem('fussky_global_upi_id', data.upi_id);
         setUserMetadata((prev) => ({
           ...prev,
           [key]: {
@@ -1927,7 +1927,7 @@ function App() {
   }, [groups, isAuthenticated, userEmail]);
 
   useEffect(() => {
-    try { sessionStorage.removeItem('divido_chunk_reloaded'); } catch {}
+    try { sessionStorage.removeItem('fussky_chunk_reloaded'); } catch {}
   }, []);
 
   // Renaming my profile rewrites real groups but not plain Non-Group expenses
@@ -1939,14 +1939,14 @@ function App() {
     if (!userEmail || ['', 'You', 'Guest', 'User', 'undefined'].includes(userName.trim())) return;
     let past: string[] = [];
     try {
-      past = JSON.parse(localStorage.getItem('divido_past_names') || '[]');
+      past = JSON.parse(localStorage.getItem('fussky_past_names') || '[]');
       if (!Array.isArray(past)) past = [];
-      const last = (localStorage.getItem('divido_name_last') || '').trim();
+      const last = (localStorage.getItem('fussky_name_last') || '').trim();
       if (last && last.toLowerCase() !== userName.trim().toLowerCase()) {
         past = Array.from(new Set([...past, last, last.split(' ')[0]]));
-        localStorage.setItem('divido_past_names', JSON.stringify(past));
+        localStorage.setItem('fussky_past_names', JSON.stringify(past));
       }
-      localStorage.setItem('divido_name_last', userName.trim());
+      localStorage.setItem('fussky_name_last', userName.trim());
     } catch { /* storage unavailable */ }
     // STANDALONE names me by first name (`me` outside a group).
     const first = userName.trim().split(' ')[0];
@@ -1986,11 +1986,11 @@ function App() {
         setUserEmail(session.user?.email || '');
         // Persist the signed-in email locally so identity matching (which keys
         // people by email) works across the app and survives reloads. Without
-        // this, divido_email stayed empty for Google users, so a full-name member
+        // this, fussky_email stayed empty for Google users, so a full-name member
         // ("Damini Gupta") couldn't be matched and whole groups were dropped from
         // All balances.
-        try { if (session.user?.email) localStorage.setItem('divido_email', session.user.email); } catch { /* ignore */ }
-        const saved = localStorage.getItem('divido_username');
+        try { if (session.user?.email) localStorage.setItem('fussky_email', session.user.email); } catch { /* ignore */ }
+        const saved = localStorage.getItem('fussky_username');
         if (!saved || saved === 'You' || saved === 'undefined' || saved === 'Guest') {
           const userFullName = session.user?.user_metadata?.full_name || session.user?.email?.split('@')[0] || session.user?.phone || 'User';
           updateUserName(userFullName);
@@ -2007,19 +2007,19 @@ function App() {
           await loadProfileFromSupabase(session.user.id);
         }
         setIsAuthenticated(true);
-        localStorage.setItem('divido_authenticated', 'true');
+        localStorage.setItem('fussky_authenticated', 'true');
       } else {
-        if (import.meta.env.DEV && localStorage.getItem('divido_e2e_testing') === 'true' && localStorage.getItem('divido_force_logged_out') !== 'true') {
+        if (import.meta.env.DEV && localStorage.getItem('fussky_e2e_testing') === 'true' && localStorage.getItem('fussky_force_logged_out') !== 'true') {
           setIsAuthenticated(true);
-          setUserEmail(localStorage.getItem('divido_mock_email') || 'e2e-test-guest@divido.app');
+          setUserEmail(localStorage.getItem('fussky_mock_email') || 'e2e-test-guest@divido.app');
         } else {
-          const guestEmail = localStorage.getItem('divido_email');
+          const guestEmail = localStorage.getItem('fussky_email');
           if (guestEmail && guestEmail.startsWith('guest-')) {
             setIsAuthenticated(true);
             setUserEmail(guestEmail);
           } else {
             setIsAuthenticated(false);
-            localStorage.removeItem('divido_authenticated');
+            localStorage.removeItem('fussky_authenticated');
             setUserEmail('');
           }
         }
@@ -2032,11 +2032,11 @@ function App() {
         setUserEmail(session.user?.email || '');
         // Persist the signed-in email locally so identity matching (which keys
         // people by email) works across the app and survives reloads. Without
-        // this, divido_email stayed empty for Google users, so a full-name member
+        // this, fussky_email stayed empty for Google users, so a full-name member
         // ("Damini Gupta") couldn't be matched and whole groups were dropped from
         // All balances.
-        try { if (session.user?.email) localStorage.setItem('divido_email', session.user.email); } catch { /* ignore */ }
-        const saved = localStorage.getItem('divido_username');
+        try { if (session.user?.email) localStorage.setItem('fussky_email', session.user.email); } catch { /* ignore */ }
+        const saved = localStorage.getItem('fussky_username');
         if (!saved || saved === 'You' || saved === 'undefined' || saved === 'Guest') {
           const userFullName = session.user?.user_metadata?.full_name || session.user?.email?.split('@')[0] || session.user?.phone || 'User';
           updateUserName(userFullName);
@@ -2053,12 +2053,12 @@ function App() {
           await loadProfileFromSupabase(session.user.id);
         }
         setIsAuthenticated(true);
-        localStorage.setItem('divido_authenticated', 'true');
-      } else if (import.meta.env.DEV && localStorage.getItem('divido_e2e_testing') === 'true' && localStorage.getItem('divido_force_logged_out') !== 'true') {
+        localStorage.setItem('fussky_authenticated', 'true');
+      } else if (import.meta.env.DEV && localStorage.getItem('fussky_e2e_testing') === 'true' && localStorage.getItem('fussky_force_logged_out') !== 'true') {
         setIsAuthenticated(true);
-        setUserEmail(localStorage.getItem('divido_mock_email') || 'e2e-test-guest@divido.app');
+        setUserEmail(localStorage.getItem('fussky_mock_email') || 'e2e-test-guest@divido.app');
       } else {
-        const guestEmail = localStorage.getItem('divido_email');
+        const guestEmail = localStorage.getItem('fussky_email');
         if (guestEmail && guestEmail.startsWith('guest-')) {
           setIsAuthenticated(true);
           setUserEmail(guestEmail);
@@ -2124,7 +2124,7 @@ function App() {
         // `me` (per-group claimed identity), or names differ only by case. Without
         // this, the settle sheet found no items and rendered empty.
         let myG = me;
-        try { const claim = localStorage.getItem(`divido_identity_${g.id}`); if (claim) myG = claim; } catch { /* ignore */ }
+        try { const claim = localStorage.getItem(`fussky_identity_${g.id}`); if (claim) myG = claim; } catch { /* ignore */ }
         const myKey = getPersonKey(g, myG);
         const mKey = (globalSettleData.identity && !isStandalone) ? globalSettleData.identity : getPersonKey(g, m);
         // Plain Non-Group: the friend's permanent ids (same-named friends stay
@@ -2491,10 +2491,10 @@ function App() {
   }, [groups, me]);
 
   useEffect(() => {
-    localStorage.setItem('divido_usermetadata', JSON.stringify(userMetadata));
+    localStorage.setItem('fussky_usermetadata', JSON.stringify(userMetadata));
   }, [userMetadata]);
   useEffect(() => {
-    localStorage.setItem('divido_username', userName);
+    localStorage.setItem('fussky_username', userName);
   }, [userName]);
 
   // Save the account-level profile back to Supabase (debounced) whenever the
@@ -2508,7 +2508,7 @@ function App() {
     if (!isAuthenticated || !userId || !profileSyncReady.current) return;
     const key = userName.split(' ')[0];
     const md = userMetadata[key] || {};
-    const upi = md.upiId || localStorage.getItem('divido_global_upi_id') || null;
+    const upi = md.upiId || localStorage.getItem('fussky_global_upi_id') || null;
     const payload = {
       id: userId,
       full_name: userName || null,
@@ -2548,7 +2548,7 @@ function App() {
   }, [isAuthenticated, userId, userName, userMetadata]);
   useEffect(() => {
     document.body.setAttribute('data-theme', theme);
-    localStorage.setItem('divido_theme', theme);
+    localStorage.setItem('fussky_theme', theme);
   }, [theme]);
 
   // Automatically configure default currency on onboarding to remove barriers
@@ -2558,14 +2558,14 @@ function App() {
         ...prev,
         [me]: { ...prev[me], defaultCurrency: myDefaultCurrency }
       }));
-      localStorage.setItem('divido_currency_setup_seen_' + me, '1');
+      localStorage.setItem('fussky_currency_setup_seen_' + me, '1');
     }
   }, [isAuthenticated, me, userMetadata[me]?.defaultCurrency, myDefaultCurrency]);
   // Persist the whole ledger debounced (it is re-serialised on every edit, which
   // is costly for big ledgers), and flush immediately if the page is hidden/closed
   // so a pending write is never lost. Quota errors must not crash the effect.
   useEffect(() => {
-    const write = () => { try { localStorage.setItem('divido_groups', JSON.stringify(groups)); } catch { /* quota */ } };
+    const write = () => { try { localStorage.setItem('fussky_groups', JSON.stringify(groups)); } catch { /* quota */ } };
     const t = window.setTimeout(write, 300);
     const onHide = () => { if (document.visibilityState !== 'visible') write(); };
     window.addEventListener('pagehide', write);
@@ -2577,7 +2577,7 @@ function App() {
     };
   }, [groups]);
   useEffect(() => {
-    const write = () => { try { localStorage.setItem('divido_expenses', JSON.stringify(expenses)); } catch { /* quota */ } };
+    const write = () => { try { localStorage.setItem('fussky_expenses', JSON.stringify(expenses)); } catch { /* quota */ } };
     const t = window.setTimeout(write, 300);
     const onHide = () => { if (document.visibilityState !== 'visible') write(); };
     window.addEventListener('pagehide', write);
@@ -2734,7 +2734,7 @@ function App() {
         // otherwise every refresh undid a name the user chose. Google's name
         // is only the fallback for an account that never set one.
         let accountName = '';
-        try { accountName = (localStorage.getItem('divido_username') || '').trim(); } catch { /* ignore */ }
+        try { accountName = (localStorage.getItem('fussky_username') || '').trim(); } catch { /* ignore */ }
         if (['You', 'Guest', 'undefined', 'User'].includes(accountName)) accountName = '';
         const { data: { session } } = await supabase.auth.getSession();
         const raw = accountName || (session?.user?.user_metadata?.full_name || session?.user?.user_metadata?.name || '').trim();
@@ -2746,7 +2746,7 @@ function App() {
           // My current name in this group: the per-group claimed identity, else
           // the member whose hidden identity resolves to my email.
           let myName = '';
-          try { myName = localStorage.getItem(`divido_identity_${g.id}`) || ''; } catch { /* ignore */ }
+          try { myName = localStorage.getItem(`fussky_identity_${g.id}`) || ''; } catch { /* ignore */ }
           if (!myName) {
             const mi = g.memberIdentities || {};
             const match = (g.members || []).find((m) => (mi[m] || '').toLowerCase() === myEmail);
@@ -2825,22 +2825,22 @@ function App() {
         // ---- Multi-group `?invite=` landing --------------------------------
         // Handled entirely here, before the legacy single-group `?joinGroupId=`
         // flow below — the two params are mutually exclusive (see
-        // divido_pending_join's shape), and an `invite` link never falls
+        // fussky_pending_join's shape), and an `invite` link never falls
         // through to the joinGroupId flow.
         const inviteFromUrl = urlParams.get('invite');
         let inviteRaw: string | null = inviteFromUrl;
         if (!inviteRaw) {
           try {
-            const savedRaw = localStorage.getItem('divido_pending_join');
+            const savedRaw = localStorage.getItem('fussky_pending_join');
             if (savedRaw) {
               const saved = JSON.parse(savedRaw);
               if (saved?.invite && (!saved.ts || Date.now() - saved.ts < 15 * 60 * 1000)) {
                 inviteRaw = String(saved.invite);
               } else if (saved?.invite) {
-                localStorage.removeItem('divido_pending_join');
+                localStorage.removeItem('fussky_pending_join');
               }
             }
-          } catch { localStorage.removeItem('divido_pending_join'); }
+          } catch { localStorage.removeItem('fussky_pending_join'); }
         }
 
         if (inviteRaw) {
@@ -2851,7 +2851,7 @@ function App() {
           };
 
           if (spots.length === 0) {
-            try { localStorage.removeItem('divido_pending_join'); } catch { /* ignore */ }
+            try { localStorage.removeItem('fussky_pending_join'); } catch { /* ignore */ }
             cleanInviteUrl();
             setInviteLandingRaw(null);
             return;
@@ -2861,7 +2861,7 @@ function App() {
           // sign-in, so it survives a Google round-trip.
           if (inviteFromUrl) {
             try {
-              localStorage.setItem('divido_pending_join', JSON.stringify({ invite: inviteFromUrl, ts: Date.now() }));
+              localStorage.setItem('fussky_pending_join', JSON.stringify({ invite: inviteFromUrl, ts: Date.now() }));
             } catch { /* storage full — non-fatal */ }
           }
 
@@ -2909,7 +2909,7 @@ function App() {
           // skip the card. If exactly one group is already mine, open it — same
           // landing as the old single-group link — otherwise stay on home.
           if (!entries.some((e) => e.status === 'joinable')) {
-            try { localStorage.removeItem('divido_pending_join'); } catch { /* ignore */ }
+            try { localStorage.removeItem('fussky_pending_join'); } catch { /* ignore */ }
             cleanInviteUrl();
             setInviteLandingRaw(null);
             const mine = entries.filter((e) => e.status === 'alreadyMine');
@@ -2958,16 +2958,16 @@ function App() {
         // so a stale claim card can never resurface on unrelated future visits.
         if (!joinGroupId) {
           try {
-            const savedRaw = localStorage.getItem('divido_pending_join');
+            const savedRaw = localStorage.getItem('fussky_pending_join');
             if (savedRaw) {
               const saved = JSON.parse(savedRaw);
               if (saved?.groupId && (!saved.ts || Date.now() - saved.ts < 15 * 60 * 1000)) {
                 joinGroupId = String(saved.groupId);
               } else {
-                localStorage.removeItem('divido_pending_join');
+                localStorage.removeItem('fussky_pending_join');
               }
             }
-          } catch { localStorage.removeItem('divido_pending_join'); }
+          } catch { localStorage.removeItem('fussky_pending_join'); }
         }
 
         if (!joinGroupId) return;
@@ -2985,9 +2985,9 @@ function App() {
           try {
             // Keep a name picked before the Google redirect (the redirect URL
             // carries ?joinGroupId back, so this runs again on return).
-            const prevSaved = JSON.parse(localStorage.getItem('divido_pending_join') || 'null');
+            const prevSaved = JSON.parse(localStorage.getItem('fussky_pending_join') || 'null');
             const keepName = prevSaved && String(prevSaved.groupId) === String(joinGroupId) ? prevSaved.placeholderName : undefined;
-            localStorage.setItem('divido_pending_join', JSON.stringify({ groupId: joinGroupId, ts: Date.now(), ...(keepName ? { placeholderName: keepName } : {}) }));
+            localStorage.setItem('fussky_pending_join', JSON.stringify({ groupId: joinGroupId, ts: Date.now(), ...(keepName ? { placeholderName: keepName } : {}) }));
           } catch { /* storage full — non-fatal */ }
         }
 
@@ -3030,7 +3030,7 @@ function App() {
         if (groupErr || !groupData) {
           // The thread genuinely isn't in the cloud — stop retrying this invite on
           // every app open, clean the URL, and fall through to the normal app.
-          try { localStorage.removeItem('divido_pending_join'); } catch { /* ignore */ }
+          try { localStorage.removeItem('fussky_pending_join'); } catch { /* ignore */ }
           try {
             const cleanUrl = window.location.protocol + '//' + window.location.host + window.location.pathname;
             window.history.replaceState({ _divido: true, uiState: { view: 'summary', selectedId: null } }, '', cleanUrl);
@@ -3091,7 +3091,7 @@ function App() {
             const cleanUrl = window.location.protocol + '//' + window.location.host + window.location.pathname;
             window.history.replaceState({ _divido: true, uiState: { view: 'summary', selectedId: null } }, '', cleanUrl);
             if (wasRemoved) {
-              localStorage.removeItem('divido_pending_join');
+              localStorage.removeItem('fussky_pending_join');
               setToastMsg('You were removed from ' + (groupData.name || 'this group') + ' by the admin. Ask them to add you back.');
               setTimeout(() => setToastMsg(null), 4000);
               return;
@@ -3106,7 +3106,7 @@ function App() {
           // If they are already an active member, direct them straight in
           const alreadyMember = existingMembers.some((m: any) => m.user_email === myEmail);
           if (alreadyMember) {
-            localStorage.removeItem('divido_pending_join');
+            localStorage.removeItem('fussky_pending_join');
             // A shared (isDirect) thread presents under Non-Group, not as a raw
             // group page — land the joiner on the Non-Group screen so they don't
             // see the internal group-detail UI and have to swipe back.
@@ -3147,13 +3147,13 @@ function App() {
         // If this device has already claimed an identity in this group, don't show
         // the claim list again — just open the group as that identity. Prevents a
         // guest from re-opening the invite link and claiming someone else's name.
-        const claimedIdentity = localStorage.getItem(`divido_identity_${joinGroupId}`);
+        const claimedIdentity = localStorage.getItem(`fussky_identity_${joinGroupId}`);
         if (claimedIdentity) {
           const stillActive = existingMembers.some(
             (m: any) => m.name.toLowerCase() === claimedIdentity.toLowerCase() && !m.is_pending
           );
           if (stillActive) {
-            localStorage.removeItem('divido_pending_join');
+            localStorage.removeItem('fussky_pending_join');
             // A shared (isDirect) thread presents under Non-Group, not as a raw
             // group page — land the joiner on the Non-Group screen so they don't
             // see the internal group-detail UI and have to swipe back.
@@ -3191,7 +3191,7 @@ function App() {
         // picked a name before signing in, so reopen straight on that name's
         // confirm step (now showing their real Gmail) instead of the list.
         try {
-          const saved = JSON.parse(localStorage.getItem('divido_pending_join') || 'null');
+          const saved = JSON.parse(localStorage.getItem('fussky_pending_join') || 'null');
           const resumed = myEmail && saved?.placeholderName
             ? placeholders.find((m: any) => m.name === saved.placeholderName)
             : null;
@@ -3345,7 +3345,7 @@ function App() {
           if (!checkIfDemoMode() && isAuthenticated) {
             try {
               const { data: { session } } = await supabase.auth.getSession();
-              const myEmail = session?.user?.email || (import.meta.env.DEV && localStorage.getItem('divido_e2e_testing') === 'true' ? localStorage.getItem('divido_mock_email') || 'e2e-test-guest@divido.app' : null);
+              const myEmail = session?.user?.email || (import.meta.env.DEV && localStorage.getItem('fussky_e2e_testing') === 'true' ? localStorage.getItem('fussky_mock_email') || 'e2e-test-guest@divido.app' : null);
               if (myEmail) {
                 await supabase
                   .from('group_members')
@@ -3543,20 +3543,20 @@ function App() {
       onConfirm: async () => {
         await supabase.auth.signOut();
         // Clear local storage completely for app data
-        localStorage.removeItem('divido_guest_mode');
-        localStorage.removeItem('divido_authenticated');
-        localStorage.removeItem('divido_email');
-        localStorage.removeItem('divido_username');
-        localStorage.removeItem('divido_usermetadata');
-        localStorage.removeItem('divido_groups');
-        localStorage.removeItem('divido_expenses');
-        localStorage.removeItem('divido_last_synced_groups');
-        localStorage.removeItem('divido_last_synced_expenses');
+        localStorage.removeItem('fussky_guest_mode');
+        localStorage.removeItem('fussky_authenticated');
+        localStorage.removeItem('fussky_email');
+        localStorage.removeItem('fussky_username');
+        localStorage.removeItem('fussky_usermetadata');
+        localStorage.removeItem('fussky_groups');
+        localStorage.removeItem('fussky_expenses');
+        localStorage.removeItem('fussky_last_synced_groups');
+        localStorage.removeItem('fussky_last_synced_expenses');
         
         // Remove all group identity claims keys
         for (let i = localStorage.length - 1; i >= 0; i--) {
           const key = localStorage.key(i);
-          if (key && key.startsWith('divido_identity_')) {
+          if (key && key.startsWith('fussky_identity_')) {
             localStorage.removeItem(key);
           }
         }
@@ -3724,10 +3724,10 @@ function App() {
     const item = queue[index];
     if (identity) {
       try {
-        const raw = localStorage.getItem('divido_person_link');
+        const raw = localStorage.getItem('fussky_person_link');
         const map = raw ? JSON.parse(raw) : {};
         map[`${groupId}::${item.name}`] = identity;
-        localStorage.setItem('divido_person_link', JSON.stringify(map));
+        localStorage.setItem('fussky_person_link', JSON.stringify(map));
       } catch { /* ignore */ }
       // Merge immediately in local state so the two same-named people bucket as
       // ONE person right away (no waiting for a reload).
@@ -3738,7 +3738,7 @@ function App() {
       ));
       // Persist to the member row if it already exists (covers the case where
       // the create/add sync already inserted it with a fresh id — the
-      // divido_person_link above only helps the not-yet-inserted case).
+      // fussky_person_link above only helps the not-yet-inserted case).
       if (!checkIfDemoMode() && isAuthenticated) {
         supabase
           .from('group_members')
@@ -3908,7 +3908,7 @@ function App() {
     if (!requireSignInToCreate()) return;
     // An open sub-screen (a Non-Group person) can take over, so the new
     // expense is prefilled with that friend instead of starting empty.
-    if (!scan && !window.dispatchEvent(new Event('divido:add-expense', { cancelable: true }))) return;
+    if (!scan && !window.dispatchEvent(new Event('fussky:add-expense', { cancelable: true }))) return;
     const insideGroup = (view === 'detail' || view === 'gallery' || view === 'analytics') && selectedId;
     const gId = insideGroup ? selectedId : 'STANDALONE';
     setAutoOpenScanner(scan);
@@ -3936,10 +3936,10 @@ function App() {
     const cln = (n: string) => n.replace(/\s*\(Left\)$/i, '').trim();
     if (dg) {
       // Enter the shared group's context so `me` resolves to my per-group name
-      // (via divido_identity_<gid>) and the payer defaults correctly — the exact
+      // (via fussky_identity_<gid>) and the payer defaults correctly — the exact
       // path a normal group expense uses. Splitters = both roster members.
       let myInGroup = me;
-      try { myInGroup = localStorage.getItem(`divido_identity_${dg.id}`) || me; } catch { /* ignore */ }
+      try { myInGroup = localStorage.getItem(`fussky_identity_${dg.id}`) || me; } catch { /* ignore */ }
       const myEmailLower = (userEmail || '').trim().toLowerCase();
       const byEmail = (dg.members || []).find((m) => (dg.memberIdentities?.[m] || '').toLowerCase() === myEmailLower);
       if (byEmail) myInGroup = cln(byEmail);
@@ -4161,7 +4161,7 @@ function App() {
 
     updateUserName(enteredName);
     setIsAuthenticated(true);
-    localStorage.setItem('divido_authenticated', 'true');
+    localStorage.setItem('fussky_authenticated', 'true');
   };
 
   const urlParams = new URLSearchParams(window.location.search);
@@ -4222,7 +4222,7 @@ function App() {
 
   // InviteLandingCard's "Continue with Google" (signed-out mode): same OAuth
   // call as Login.tsx, but the redirect carries `?invite=` so the resolver
-  // resumes the invite on return. localStorage's divido_pending_join (set the
+  // resumes the invite on return. localStorage's fussky_pending_join (set the
   // moment the invite link was opened, see joinGroupFromQuery) remains the
   // authoritative carrier of the intent — this redirect param is a same-tab
   // fast path only.
@@ -4237,7 +4237,7 @@ function App() {
   // Clears the invite intent (so it never resurfaces), cleans the URL, and
   // hides the card. Used by onDismiss and after a successful join.
   const dismissInviteLanding = () => {
-    try { localStorage.removeItem('divido_pending_join'); } catch { /* ignore */ }
+    try { localStorage.removeItem('fussky_pending_join'); } catch { /* ignore */ }
     try {
       const cleanUrl = window.location.protocol + '//' + window.location.host + window.location.pathname;
       window.history.replaceState({ _divido: true, uiState: { view: 'summary', selectedId: null } }, '', cleanUrl);
@@ -4281,7 +4281,7 @@ function App() {
     const myEmail = session?.user?.email || userEmail;
     const rawProfile = (session?.user?.user_metadata?.full_name || session?.user?.user_metadata?.name || '').trim();
     const profileName = rawProfile ? titleCaseName(rawProfile) : '';
-    const fallbackUsername = localStorage.getItem('divido_username') || undefined;
+    const fallbackUsername = localStorage.getItem('fussky_username') || undefined;
 
     const succeeded: { groupId: string; group: Group }[] = [];
     // Only real errors are retryable; a spot someone else took is final.
@@ -4306,11 +4306,11 @@ function App() {
         fallbackUsername,
       });
       if (result.status === 'joined') {
-        localStorage.setItem(`divido_identity_${groupId}`, result.claimedName);
-        const existingUsername = localStorage.getItem('divido_username');
+        localStorage.setItem(`fussky_identity_${groupId}`, result.claimedName);
+        const existingUsername = localStorage.getItem('fussky_username');
         const hasRealName = !!existingUsername && !['You', 'Guest', 'undefined', ''].includes(existingUsername.trim());
-        if (!hasRealName) { localStorage.setItem('divido_username', result.claimedName); setUserName(result.claimedName); }
-        localStorage.setItem('divido_authenticated', 'true');
+        if (!hasRealName) { localStorage.setItem('fussky_username', result.claimedName); setUserName(result.claimedName); }
+        localStorage.setItem('fussky_authenticated', 'true');
         setIsAuthenticated(true);
         succeeded.push({ groupId, group: result.group });
         logGroupEvent(groupId, `${result.claimedName} joined`);
@@ -4389,7 +4389,7 @@ function App() {
   // 'removed' notification as a fallback.
   const removedFromSelected = (() => {
     if (!selectedId || selectedId === 'STANDALONE') return false;
-    const myNames = new Set([me, localStorage.getItem(`divido_identity_${selectedId}`) || '']
+    const myNames = new Set([me, localStorage.getItem(`fussky_identity_${selectedId}`) || '']
       .map((n) => String(n || '').replace(/s*(me)$/i, '').replace(/s*(Left)$/i, '').trim().toLowerCase())
       .filter(Boolean));
     let removedAt = -1; let rejoinedAt = -1;
@@ -4481,7 +4481,7 @@ function App() {
     claimInProgressRef.current = true;
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      const myEmail = session?.user?.email || (import.meta.env.DEV && localStorage.getItem('divido_e2e_testing') === 'true' ? localStorage.getItem('divido_mock_email') || 'e2e-test-guest@divido.app' : null);
+      const myEmail = session?.user?.email || (import.meta.env.DEV && localStorage.getItem('fussky_e2e_testing') === 'true' ? localStorage.getItem('fussky_mock_email') || 'e2e-test-guest@divido.app' : null);
 
       const activeEmail = myEmail;
       if (!activeEmail) {
@@ -4490,7 +4490,7 @@ function App() {
         // claim so it survives the OAuth round-trip, then send them to
         // Google sign-in. Restored by joinGroupFromQuery on return.
         try {
-          localStorage.setItem('divido_pending_join', JSON.stringify({
+          localStorage.setItem('fussky_pending_join', JSON.stringify({
             groupId: linkRequestGroup.id,
             placeholderName: p.name,
             ts: Date.now(),
@@ -4525,12 +4525,12 @@ function App() {
         // 2. Local identity setup — per-group name only; don't clobber
         // an existing account profile name (Option-3 rule).
         {
-          const existing = localStorage.getItem('divido_username');
+          const existing = localStorage.getItem('fussky_username');
           const hasRealName = !!existing && !['You', 'Guest', 'undefined', ''].includes(existing.trim());
-          if (!hasRealName) { localStorage.setItem('divido_username', cleanName); setUserName(cleanName); }
+          if (!hasRealName) { localStorage.setItem('fussky_username', cleanName); setUserName(cleanName); }
         }
-        localStorage.setItem('divido_authenticated', 'true');
-        localStorage.setItem(`divido_identity_${linkRequestGroup.id}`, cleanName);
+        localStorage.setItem('fussky_authenticated', 'true');
+        localStorage.setItem(`fussky_identity_${linkRequestGroup.id}`, cleanName);
         setIsAuthenticated(true);
         if (activeEmail.startsWith('guest-')) {
           setUserEmail(activeEmail);
@@ -4585,7 +4585,7 @@ function App() {
         const rawProfile = (session?.user?.user_metadata?.full_name || session?.user?.user_metadata?.name || '').trim();
         let profileName = rawProfile ? titleCaseName(rawProfile) : '';
         if (!profileName) {
-          const un = localStorage.getItem('divido_username');
+          const un = localStorage.getItem('fussky_username');
           if (un && !['You', 'Guest', 'undefined', ''].includes(un.trim())) profileName = un.trim();
         }
         let claimName = p.name;
@@ -4647,15 +4647,15 @@ function App() {
           } catch (rwErr) { console.error('claim rename rewrite failed:', rwErr); }
         }
         {
-          const existing = localStorage.getItem('divido_username');
+          const existing = localStorage.getItem('fussky_username');
           const hasRealName = !!existing && !['You', 'Guest', 'undefined', ''].includes(existing.trim());
           // In a shared thread claimName is the sharer's label for you, not
           // your name — prefer your own profile name for the account.
           const ownName = linkRequestGroup.is_direct && profileName ? profileName : claimName;
-          if (!hasRealName) { localStorage.setItem('divido_username', ownName); setUserName(ownName); }
+          if (!hasRealName) { localStorage.setItem('fussky_username', ownName); setUserName(ownName); }
         }
-        localStorage.setItem('divido_authenticated', 'true');
-        localStorage.setItem(`divido_identity_${linkRequestGroup.id}`, claimName);
+        localStorage.setItem('fussky_authenticated', 'true');
+        localStorage.setItem(`fussky_identity_${linkRequestGroup.id}`, claimName);
         logGroupEvent(linkRequestGroup.id, `${claimName} joined`);
         setIsAuthenticated(true);
         if (activeEmail.startsWith('guest-')) {
@@ -4709,7 +4709,7 @@ function App() {
       setShowFriendsList(false); // Clear any lingering overlay state
       lastClaimedGroupRef.current = String(linkRequestGroup.id);
       setLinkRequestGroup(null);
-      localStorage.removeItem('divido_pending_join');
+      localStorage.removeItem('fussky_pending_join');
     } catch (err) {
       console.error(err);
     } finally {
@@ -5064,7 +5064,7 @@ function App() {
                 // the way back to the home screen.
                 const midState = { ...getUiState(), view: 'detail', selectedId: gid, showFriendsList: false };
                 window.history.pushState({ _divido: true, uiState: midState }, '');
-                try { sessionStorage.setItem('divido_ui_state', JSON.stringify(midState)); } catch {}
+                try { sessionStorage.setItem('fussky_ui_state', JSON.stringify(midState)); } catch {}
               }
               setView('detail');
               setShowFriendsList(true);
@@ -6005,7 +6005,7 @@ function App() {
                 const declinedId = linkRequestGroup?.id;
                 setLinkRequestGroup(null);
                 setJoinNewName('');
-                localStorage.removeItem('divido_pending_join');
+                localStorage.removeItem('fussky_pending_join');
                 if (declinedId != null) {
                   setGroups(prev => prev.filter(g => String(g.id) !== String(declinedId)));
                 }
@@ -6222,12 +6222,12 @@ function App() {
                   setSubmittingLinkRequest(true);
                   try {
                     const { data: { session } } = await supabase.auth.getSession();
-                    const myEmail = session?.user?.email || (import.meta.env.DEV && localStorage.getItem('divido_e2e_testing') === 'true' ? localStorage.getItem('divido_mock_email') || 'e2e-test-guest@divido.app' : null);
+                    const myEmail = session?.user?.email || (import.meta.env.DEV && localStorage.getItem('fussky_e2e_testing') === 'true' ? localStorage.getItem('fussky_mock_email') || 'e2e-test-guest@divido.app' : null);
                     if (!myEmail) {
                       // Not signed in yet — save the invite intent and go to Google.
                       // On return the claim card reappears so they can join as new.
                       try {
-                        localStorage.setItem('divido_pending_join', JSON.stringify({ groupId: linkRequestGroup.id, ts: Date.now() }));
+                        localStorage.setItem('fussky_pending_join', JSON.stringify({ groupId: linkRequestGroup.id, ts: Date.now() }));
                       } catch { /* storage full — non-fatal */ }
                       await signInWithGoogle(buildOAuthReturnSuffix());
                       setSubmittingLinkRequest(false);
@@ -6283,12 +6283,12 @@ function App() {
                     const myName = mine ? String(mine.name).replace(/\s*\(Left\)$/i, '') : (claimedPlaceholderName || typed);
                     if (!mine) logGroupEvent(linkRequestGroup.id, `${myName} joined`);
                     {
-                      const existing = localStorage.getItem('divido_username');
+                      const existing = localStorage.getItem('fussky_username');
                       const hasRealName = !!existing && !['You', 'Guest', 'undefined', ''].includes(existing.trim());
-                      if (!hasRealName) { localStorage.setItem('divido_username', myName); setUserName(myName); }
+                      if (!hasRealName) { localStorage.setItem('fussky_username', myName); setUserName(myName); }
                     }
-                    localStorage.setItem('divido_authenticated', 'true');
-                    localStorage.setItem(`divido_identity_${linkRequestGroup.id}`, myName);
+                    localStorage.setItem('fussky_authenticated', 'true');
+                    localStorage.setItem(`fussky_identity_${linkRequestGroup.id}`, myName);
                     setIsAuthenticated(true);
                     // Re-fetch so the joiner sees the full roster (incl. their new row).
                     let freshMembers: string[] = [];
@@ -6319,7 +6319,7 @@ function App() {
                     setView('detail');
                     setLinkRequestGroup(null);
                     setJoinNewName('');
-                    localStorage.removeItem('divido_pending_join');
+                    localStorage.removeItem('fussky_pending_join');
                     // No blocking alert — landing in the group is the confirmation.
                   } catch (err) {
                     console.error('Join as new member failed:', err);
@@ -6595,7 +6595,7 @@ function App() {
 
                     {/* Right: Input and MAX button */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-                      <div style={{ position: 'relative', display: 'flex', alignItems: 'center', height: '32px', animation: settleShakeIdx === idx ? 'divido-shake 0.4s ease-in-out' : undefined }}>
+                      <div style={{ position: 'relative', display: 'flex', alignItems: 'center', height: '32px', animation: settleShakeIdx === idx ? 'fussky-shake 0.4s ease-in-out' : undefined }}>
                         <span
                           style={{
                             position: 'absolute',
@@ -6627,7 +6627,7 @@ function App() {
                             window.setTimeout(() => setSettleShakeIdx((cur) => (cur === idx ? null : cur)), 450);
                           }}
                         />
-                        <style>{`@keyframes divido-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}`}</style>
+                        <style>{`@keyframes fussky-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}`}</style>
                       </div>
                       <button
                         id={`global-settle-max-${idx}`}
@@ -7019,11 +7019,11 @@ function App() {
             ...userMetadata,
             [me]: { ...userMetadata[me], defaultCurrency: symbol },
           });
-          localStorage.setItem('divido_currency_setup_seen_' + me, '1');
+          localStorage.setItem('fussky_currency_setup_seen_' + me, '1');
           setCurrencySetupDismissed(true);
         }}
         onSkip={() => {
-          localStorage.setItem('divido_currency_setup_seen_' + me, '1');
+          localStorage.setItem('fussky_currency_setup_seen_' + me, '1');
           setCurrencySetupDismissed(true);
         }}
       />
@@ -7513,7 +7513,7 @@ function App() {
                 if (selectedId && selectedId !== 'STANDALONE') {
                   try {
                     const { data: { session } } = await supabase.auth.getSession();
-                    const myEmail = session?.user?.email || (import.meta.env.DEV && localStorage.getItem('divido_e2e_testing') === 'true' ? localStorage.getItem('divido_mock_email') || 'e2e-test-guest@divido.app' : null);
+                    const myEmail = session?.user?.email || (import.meta.env.DEV && localStorage.getItem('fussky_e2e_testing') === 'true' ? localStorage.getItem('fussky_mock_email') || 'e2e-test-guest@divido.app' : null);
 
                     const searchName = me + ' (Left)';
                     const { data: matched } = await supabase
@@ -7547,11 +7547,11 @@ function App() {
                           })
                           .eq('id', matched.id);
                         {
-                          const existing = localStorage.getItem('divido_username');
+                          const existing = localStorage.getItem('fussky_username');
                           const hasRealName = !!existing && !['You', 'Guest', 'undefined', ''].includes(existing.trim());
-                          if (!hasRealName) { localStorage.setItem('divido_username', cleanName); setUserName(cleanName); }
+                          if (!hasRealName) { localStorage.setItem('fussky_username', cleanName); setUserName(cleanName); }
                         }
-                        localStorage.setItem(`divido_identity_${selectedId}`, cleanName);
+                        localStorage.setItem(`fussky_identity_${selectedId}`, cleanName);
                         await logGroupEvent(selectedId, `${shown(cleanName)} rejoined`);
                         setGroups(groups.map((g) =>
                           String(g.id) === String(selectedId)

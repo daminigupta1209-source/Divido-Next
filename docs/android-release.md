@@ -33,7 +33,7 @@ Android SDK is needed.
 ## Each release
 
 GitHub → Actions → **Android release** → *Run workflow* (enter a version name),
-or push a tag like `android-v0.2.0`. Download the `divido-aab` artifact and
+or push a tag like `android-v0.2.0`. Download the `fussky-aab` artifact and
 upload it under Play Console → Testing → Internal testing (or Closed testing).
 `versionCode` is the workflow run number, so it always goes up.
 

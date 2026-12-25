@@ -43,7 +43,7 @@ export const NetReceivableModal: React.FC<NetReceivableModalProps> = ({
 
   useEffect(() => {
     if (popupData) {
-      const globalUpi = localStorage.getItem('divido_global_upi_id') || '';
+      const globalUpi = localStorage.getItem('fussky_global_upi_id') || '';
       const myUpi = globalUpi || userMetadata[me]?.upiId || '';
       setRemPopupUpi(myUpi);
       setShowOnboarding(false);
@@ -160,7 +160,7 @@ export const NetReceivableModal: React.FC<NetReceivableModalProps> = ({
                   alert('Please enter a valid UPI ID (e.g. yourname@okaxis)!');
                   return;
                 }
-                localStorage.setItem('divido_global_upi_id', trimmed);
+                localStorage.setItem('fussky_global_upi_id', trimmed);
                 setUserMetadata((prev) => ({ ...prev, [me]: { ...prev[me], upiId: trimmed } }));
                 setRemPopupEditing(false);
               }}
@@ -170,7 +170,7 @@ export const NetReceivableModal: React.FC<NetReceivableModalProps> = ({
             </button>
             <button
               onClick={() => {
-                localStorage.setItem('divido_upi_prompt_skipped', 'true');
+                localStorage.setItem('fussky_upi_prompt_skipped', 'true');
                 setRemPopupUpi('');
                 setRemPopupEditing(false);
               }}

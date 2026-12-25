@@ -18,7 +18,7 @@
 // service worker and surface the "New version available" banner even for a
 // code-only deploy. In dev (unstamped) it stays the literal placeholder.
 const BUILD_ID = '__BUILD_ID__';
-const CACHE = 'divido-cache-' + BUILD_ID;
+const CACHE = 'fussky-cache-' + BUILD_ID;
 const CORE = ['/index.html', '/manifest.json'];
 const STATIC_PAGES = ['/privacy', '/delete-account'];
 

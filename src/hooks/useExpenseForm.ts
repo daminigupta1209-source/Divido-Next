@@ -241,7 +241,7 @@ export function useExpenseForm({
 
   // The user requested: "whichever currency is selected last, that should continue"
   // This means the absolute top priority for a NEW expense is the globally last-selected currency.
-  const globalLastCurr = localStorage.getItem('divido_last_used_currency');
+  const globalLastCurr = localStorage.getItem('fussky_last_used_currency');
   const defaultCurr = globalLastCurr || activeGroup?.currency || defaultCurrency;
 
   const [curr, setCurr] = useState<string>(editingExpense?.currency || defaultCurr);
@@ -410,7 +410,7 @@ export function useExpenseForm({
       setShares(editingExpense.shares || {});
       setManualEdits(new Set());
       setPayer(canonName(editingExpense.paid) || me);
-      const globalLastCurr = localStorage.getItem('divido_last_used_currency');
+      const globalLastCurr = localStorage.getItem('fussky_last_used_currency');
       setCurr(editingExpense.currency || globalLastCurr || activeGroup.currency || defaultCurrency);
       return;
     }
@@ -429,7 +429,7 @@ export function useExpenseForm({
       setManualEdits(new Set());
     }
     // When changing groups, respect the global last used currency first for new expenses.
-    const globalLastCurr = localStorage.getItem('divido_last_used_currency');
+    const globalLastCurr = localStorage.getItem('fussky_last_used_currency');
     setCurr(globalLastCurr || activeGroup.currency || defaultCurrency);
     setPayer(me);
   }, [localGId]);

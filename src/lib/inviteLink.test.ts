@@ -87,7 +87,7 @@ describe('parseInviteParam robustness', () => {
 });
 
 describe('buildPersonInviteLink', () => {
-  const origin = 'https://divido.app';
+  const origin = 'https://fussky.com';
 
   it('builds a multi-group invite link covering only the keyed spots', () => {
     const spots: InviteSpot[] = [spot(1), { groupId: 'gid-2-abc' }, spot(3)];

@@ -72,7 +72,7 @@ export const SettleModal: React.FC<SettleModalProps> = ({
   const [settleAmt, setSettleAmt] = useState('');
   const [settleDate, setSettleDate] = useState(new Date().toISOString().split('T')[0]);
   const [settleNotes, setSettleNotes] = useState('');
-  const [settleCurr, setSettleCurr] = useState(settleGroup?.currency || localStorage.getItem('divido_last_used_currency') || '₹');
+  const [settleCurr, setSettleCurr] = useState(settleGroup?.currency || localStorage.getItem('fussky_last_used_currency') || '₹');
   const [showSettleNotes, setShowSettleNotes] = useState(false);
   const [rates, setRates] = useState<Record<string, number>>({});
   const [loadingRates, setLoadingRates] = useState(false);
@@ -172,14 +172,14 @@ export const SettleModal: React.FC<SettleModalProps> = ({
       setSettleAmt(editingSettle.amt.toString() || '');
       setSettleDate(editingSettle.date || new Date().toISOString().split('T')[0]);
       setSettleNotes(editingSettle.notes || '');
-      setSettleCurr(editingSettle.currency || settleGroup?.currency || localStorage.getItem('divido_last_used_currency') || '₹');
+      setSettleCurr(editingSettle.currency || settleGroup?.currency || localStorage.getItem('fussky_last_used_currency') || '₹');
     } else {
       setSettleFrom(me);
       setSettleTo('');
       setSettleAmt('');
       setSettleDate(new Date().toISOString().split('T')[0]);
       setSettleNotes('');
-      setSettleCurr(settleGroup?.currency || localStorage.getItem('divido_last_used_currency') || '₹');
+      setSettleCurr(settleGroup?.currency || localStorage.getItem('fussky_last_used_currency') || '₹');
     }
   }, [editingSettle, show]);
 
@@ -808,7 +808,7 @@ export const SettleModal: React.FC<SettleModalProps> = ({
           onClose={() => setShowCurrPickerId(null)}
           onSelect={(s) => {
             setSettleCurr(s);
-            localStorage.setItem('divido_last_used_currency', s);
+            localStorage.setItem('fussky_last_used_currency', s);
             setShowCurrPickerId(null);
           }}
           current={settleCurr}

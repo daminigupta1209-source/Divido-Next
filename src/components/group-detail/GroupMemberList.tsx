@@ -163,7 +163,7 @@ export const GroupMemberList: React.FC<GroupMemberListProps> = ({
     const memberKey = getPersonKey(selectedGroup, name);
     // My per-group identity may differ from the flat `me` after a claim/rename.
     let myG = me;
-    try { const c = localStorage.getItem(`divido_identity_${selectedId}`); if (c) myG = c; } catch { /* ignore */ }
+    try { const c = localStorage.getItem(`fussky_identity_${selectedId}`); if (c) myG = c; } catch { /* ignore */ }
     const meKey = getPersonKey(selectedGroup, myG);
     const bal: Record<string, number> = {};
     txns.forEach((t) => {
@@ -199,7 +199,7 @@ export const GroupMemberList: React.FC<GroupMemberListProps> = ({
     const txns = balancesByIdentity(selectedGroup, groupExps, selectedGroup.id !== 'STANDALONE');
     const memberKey = getPersonKey(selectedGroup, name);
     let myG = me;
-    try { const c = localStorage.getItem(`divido_identity_${selectedId}`); if (c) myG = c; } catch { /* ignore */ }
+    try { const c = localStorage.getItem(`fussky_identity_${selectedId}`); if (c) myG = c; } catch { /* ignore */ }
     const meKey = getPersonKey(selectedGroup, myG);
 
     return txns.some((t) => {

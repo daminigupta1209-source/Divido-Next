@@ -6,8 +6,8 @@ import { getEmoji, GROUP_COLORS, formatExactAmount, parseExpenseId, matchesAmoun
 import { StyledDropdown } from './StyledDropdown';
 
 // Pill-style trigger for the compact filter dropdowns (matches the old selects).
-const JOIN_SNAPSHOT_KEY = 'divido_join_progress_v1';
-const JOIN_SNOOZE_KEY = 'divido_join_banner_snooze';
+const JOIN_SNAPSHOT_KEY = 'fussky_join_progress_v1';
+const JOIN_SNOOZE_KEY = 'fussky_join_banner_snooze';
 
 const filterBtnStyle: React.CSSProperties = { padding: '6px 12px', borderRadius: '20px', border: '1px solid #E2E8F0', fontSize: '12px', fontWeight: 600, background: '#F1F5F9', color: '#475569', boxShadow: 'none' };
 import { simplifyMultiCurrencyDebts, computeRawPairwiseTransactions } from '../lib/calculations';
@@ -157,7 +157,7 @@ export const MasterSummary: React.FC<MasterSummaryProps> = ({
   };
   const budgetDismissKey = `budgetBannerDismissed_${new Date().getFullYear()}_${new Date().getMonth()}`;
   const [budgetBannerDismissed, setBudgetBannerDismissed] = useState(() => localStorage.getItem(budgetDismissKey) === '1');
-  const [upiBannerDismissed, setUpiBannerDismissed] = useState(() => localStorage.getItem('divido_upi_banner_dismissed') === '1');
+  const [upiBannerDismissed, setUpiBannerDismissed] = useState(() => localStorage.getItem('fussky_upi_banner_dismissed') === '1');
   // "Yet to join" banner: × snoozes it for 7 days, unless more people become
   // pending than when it was dismissed.
   const [joinSnooze, setJoinSnooze] = useState<{ until: number; count: number } | null>(() => {
@@ -217,12 +217,12 @@ export const MasterSummary: React.FC<MasterSummaryProps> = ({
   // The home screen has no group open, so the flat `me` is only the user's
   // global first name — which may not match the name they claimed inside a
   // given group. Resolve each group's own claimed identity (same
-  // divido_identity_<id> key App uses to derive `me` inside a group) so the
+  // fussky_identity_<id> key App uses to derive `me` inside a group) so the
   // card and filter read the correct member's balance. Without this the lookup
   // misses and the card wrongly shows "Settled up" even with a real balance.
   const myNameInGroup = (gId: string | number): string => {
     try {
-      const claim = localStorage.getItem(`divido_identity_${gId}`);
+      const claim = localStorage.getItem(`fussky_identity_${gId}`);
       if (claim) return claim;
     } catch { /* localStorage unavailable */ }
     return me;
@@ -332,7 +332,7 @@ export const MasterSummary: React.FC<MasterSummaryProps> = ({
     // the card say "All settled up" while the group rows showed real balances.
     const myNameFor = (gId: string | number): string => {
       try {
-        const claim = localStorage.getItem(`divido_identity_${gId}`);
+        const claim = localStorage.getItem(`fussky_identity_${gId}`);
         if (claim) return claim;
       } catch { /* localStorage unavailable */ }
       return me;
@@ -611,7 +611,7 @@ export const MasterSummary: React.FC<MasterSummaryProps> = ({
         <div
           className="card shadow-sm hover-up-mini"
           onClick={() => {
-            sessionStorage.setItem('divido_autofocus_upi', 'true');
+            sessionStorage.setItem('fussky_autofocus_upi', 'true');
             setView('profile');
           }}
           style={{
@@ -681,7 +681,7 @@ export const MasterSummary: React.FC<MasterSummaryProps> = ({
             onClick={(e) => {
               e.stopPropagation();
               setUpiBannerDismissed(true);
-              localStorage.setItem('divido_upi_banner_dismissed', '1');
+              localStorage.setItem('fussky_upi_banner_dismissed', '1');
             }}
             style={{
               color: '#94A3B8',
@@ -849,8 +849,8 @@ export const MasterSummary: React.FC<MasterSummaryProps> = ({
                 onClick: () => {
                   const f = summarySideRef.current;
                   const hint = f === 'pay' ? 'owe' : f === 'collect' ? 'owed' : 'all';
-                  try { sessionStorage.setItem('divido_friends_filter', hint); } catch { /* ignore */ }
-                  window.dispatchEvent(new CustomEvent('divido:friends-filter', { detail: hint }));
+                  try { sessionStorage.setItem('fussky_friends_filter', hint); } catch { /* ignore */ }
+                  window.dispatchEvent(new CustomEvent('fussky:friends-filter', { detail: hint }));
                   setBalanceFilter('all');
                   setView('friends');
                 },

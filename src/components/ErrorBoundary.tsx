@@ -35,9 +35,9 @@ export class ErrorBoundary extends Component<Props, State> {
     if (isChunkError && typeof window !== 'undefined') {
       const rescue = (window as unknown as { __dvRescue?: () => boolean }).__dvRescue;
       if (rescue && rescue()) return;
-      const reloaded = sessionStorage.getItem('divido_chunk_reloaded');
+      const reloaded = sessionStorage.getItem('fussky_chunk_reloaded');
       if (!reloaded) {
-        sessionStorage.setItem('divido_chunk_reloaded', '1');
+        sessionStorage.setItem('fussky_chunk_reloaded', '1');
         window.location.reload();
       }
     }
@@ -45,7 +45,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   handleReload = () => {
     try {
-      sessionStorage.removeItem('divido_chunk_reloaded');
+      sessionStorage.removeItem('fussky_chunk_reloaded');
     } catch {}
     window.location.reload();
   };

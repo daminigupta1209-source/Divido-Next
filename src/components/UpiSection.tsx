@@ -37,8 +37,8 @@ export const UpiSection: React.FC<UpiSectionProps> = ({
   };
 
   useEffect(() => {
-    if (sessionStorage.getItem('divido_autofocus_upi') === 'true') {
-      sessionStorage.removeItem('divido_autofocus_upi');
+    if (sessionStorage.getItem('fussky_autofocus_upi') === 'true') {
+      sessionStorage.removeItem('fussky_autofocus_upi');
       setTimeout(() => {
         if (upiInputRef.current) {
           upiInputRef.current.focus();

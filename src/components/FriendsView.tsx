@@ -84,8 +84,8 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
   // Home's Pay / Collect tile opens this list pre-filtered (one-time hint).
   const [balanceFilter, setBalanceFilter] = useState<'all' | 'owed' | 'owe'>(() => {
     try {
-      const hint = sessionStorage.getItem('divido_friends_filter');
-      sessionStorage.removeItem('divido_friends_filter');
+      const hint = sessionStorage.getItem('fussky_friends_filter');
+      sessionStorage.removeItem('fussky_friends_filter');
       if (hint === 'owe' || hint === 'owed') return hint;
     } catch { /* ignore */ }
     return 'all';
@@ -95,10 +95,10 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
     const on = (e: Event) => {
       const v = (e as CustomEvent).detail;
       if (v === 'owe' || v === 'owed' || v === 'all') setBalanceFilter(v);
-      try { sessionStorage.removeItem('divido_friends_filter'); } catch { /* ignore */ }
+      try { sessionStorage.removeItem('fussky_friends_filter'); } catch { /* ignore */ }
     };
-    window.addEventListener('divido:friends-filter', on);
-    return () => window.removeEventListener('divido:friends-filter', on);
+    window.addEventListener('fussky:friends-filter', on);
+    return () => window.removeEventListener('fussky:friends-filter', on);
   }, []);
   // Tap the Net Balance bar → sheet with every currency + filter choices.
   const [showNetSheet, setShowNetSheet] = useState(false);
@@ -144,12 +144,12 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
       // so renamed / re-claimed people keep one ledger — the same path the
       // settle sheet uses, so the two can't disagree.
       let myEmail = userEmail || '';
-      if (!myEmail) { try { myEmail = localStorage.getItem('divido_email') || ''; } catch { /* ignore */ } }
-      let fullName = ''; try { fullName = localStorage.getItem('divido_username') || ''; } catch { /* ignore */ }
+      if (!myEmail) { try { myEmail = localStorage.getItem('fussky_email') || ''; } catch { /* ignore */ } }
+      let fullName = ''; try { fullName = localStorage.getItem('fussky_username') || ''; } catch { /* ignore */ }
       const prep = groups.map((g) => {
         const groupExps = expenses.filter((e) => !e.isDeleted && String(e.gId) === String(g.id));
         let myG = me;
-        let claimName = ''; try { claimName = localStorage.getItem(`divido_identity_${g.id}`) || ''; } catch { /* ignore */ }
+        let claimName = ''; try { claimName = localStorage.getItem(`fussky_identity_${g.id}`) || ''; } catch { /* ignore */ }
         if (claimName) myG = claimName;
         // Identify "me" in THIS group robustly (see resolveSelfKey): the global
         // `me` is only the first name, but the user may be enrolled under their
@@ -218,7 +218,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
       // name in that case; the `m === me` guards below still exclude me by name.
       const nameEmail = buildNameEmailResolver(groups);
       let selfEmail = (userEmail || '').toLowerCase();
-      if (!selfEmail) { try { selfEmail = (localStorage.getItem('divido_email') || '').toLowerCase(); } catch { /* ignore */ } }
+      if (!selfEmail) { try { selfEmail = (localStorage.getItem('fussky_email') || '').toLowerCase(); } catch { /* ignore */ } }
       // No email? Fall back to the one identity this name has across groups
       // (e.g. a person_id), so a Non-Group "Chhutki" joins her Raipur self.
       // Ambiguous names stay separate; never resolve to myself.

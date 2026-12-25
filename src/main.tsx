@@ -1,3 +1,5 @@
+// Must stay first: moves saved data to the new key names before anything reads it.
+import './lib/migrateStorageKeys'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Capacitor } from '@capacitor/core'
@@ -28,17 +30,17 @@ if (import.meta.env.DEV) console.log('[Fussky] build 2026-08-20-cache-v3');
 // from an empty, consistent state and re-hydrates from the cloud.
 try {
   const SCHEMA_VERSION = 'v2-uuid-gid';
-  if (localStorage.getItem('divido_schema_version') !== SCHEMA_VERSION) {
+  if (localStorage.getItem('fussky_schema_version') !== SCHEMA_VERSION) {
     [
-      'divido_groups',
-      'divido_expenses',
-      'divido_last_synced_groups',
-      'divido_last_synced_expenses',
-      'divido_backup_groups',
-      'divido_backup_expenses',
-      'divido_gid_map',
+      'fussky_groups',
+      'fussky_expenses',
+      'fussky_last_synced_groups',
+      'fussky_last_synced_expenses',
+      'fussky_backup_groups',
+      'fussky_backup_expenses',
+      'fussky_gid_map',
     ].forEach((k) => localStorage.removeItem(k));
-    localStorage.setItem('divido_schema_version', SCHEMA_VERSION);
+    localStorage.setItem('fussky_schema_version', SCHEMA_VERSION);
   }
 } catch { /* localStorage unavailable — nothing to reset */ }
 
@@ -50,8 +52,8 @@ window.addEventListener('vite:preloadError', (ev) => {
   const rescue = (window as unknown as { __dvRescue?: () => boolean }).__dvRescue;
   if (rescue && rescue()) { ev.preventDefault(); return; }
   try {
-    if (sessionStorage.getItem('divido_chunk_reloaded')) return;
-    sessionStorage.setItem('divido_chunk_reloaded', '1');
+    if (sessionStorage.getItem('fussky_chunk_reloaded')) return;
+    sessionStorage.setItem('fussky_chunk_reloaded', '1');
   } catch { /* ignore */ }
   window.location.reload();
 });

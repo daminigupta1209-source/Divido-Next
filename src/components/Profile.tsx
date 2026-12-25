@@ -38,7 +38,7 @@ export const Profile: React.FC<ProfileProps> = ({
 }) => {
   const [localName, setLocalName] = useState(userName);
   const [localUpi, setLocalUpi] = useState(() => {
-    return localStorage.getItem('divido_global_upi_id') || userMetadata[me]?.upiId || '';
+    return localStorage.getItem('fussky_global_upi_id') || userMetadata[me]?.upiId || '';
   });
   const [showCurrencyPicker, setShowCurrencyPicker] = useState(false);
   const [manualRates, setManualRates] = useState(false);
@@ -47,9 +47,9 @@ export const Profile: React.FC<ProfileProps> = ({
   const signinCardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (sessionStorage.getItem('divido_highlight_signin') === 'true') {
+    if (sessionStorage.getItem('fussky_highlight_signin') === 'true') {
       setHighlightSignin(true);
-      sessionStorage.removeItem('divido_highlight_signin');
+      sessionStorage.removeItem('fussky_highlight_signin');
       signinCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       const timer = setTimeout(() => {
         setHighlightSignin(false);

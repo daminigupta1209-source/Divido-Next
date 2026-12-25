@@ -20,7 +20,7 @@ test.describe("Multi-User Real-Time Syncing", () => {
     await pageA.goto("/");
     await pageA.evaluate(() => {
       localStorage.clear();
-      localStorage.setItem("divido_e2e_testing", "true");
+      localStorage.setItem("fussky_e2e_testing", "true");
     });
     await pageA.reload();
     
@@ -86,8 +86,8 @@ test.describe("Multi-User Real-Time Syncing", () => {
     await pageB.goto("/");
     await pageB.evaluate(() => {
       localStorage.clear();
-      localStorage.setItem("divido_e2e_testing", "true");
-      localStorage.setItem("divido_mock_email", "e2e-realtime-husky@divido.app");
+      localStorage.setItem("fussky_e2e_testing", "true");
+      localStorage.setItem("fussky_mock_email", "e2e-realtime-husky@divido.app");
     });
     await pageB.reload();
     await pageB.waitForTimeout(2000);

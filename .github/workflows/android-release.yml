@@ -1,6 +1,6 @@
 # Builds a signed Android App Bundle (.aab) for Google Play.
 # Run it from GitHub → Actions → "Android release" → Run workflow (or push an
-# `android-v*` tag), then download the `divido-aab` artifact and upload it to
+# `android-v*` tag), then download the `fussky-aab` artifact and upload it to
 # Play Console → Testing → Internal / Closed testing.
 #
 # Repo secrets needed (Settings → Secrets and variables → Actions):
@@ -56,15 +56,15 @@ jobs:
       - run: npx cap sync android
 
       - name: Decode keystore
-        run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/divido-release.jks"
+        run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/fussky-release.jks"
 
       - name: Build signed bundle
         working-directory: android
         env:
-          DIVIDO_KEYSTORE_PATH: ${{ runner.temp }}/divido-release.jks
-          DIVIDO_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          DIVIDO_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          DIVIDO_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          FUSSKY_KEYSTORE_PATH: ${{ runner.temp }}/fussky-release.jks
+          FUSSKY_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          FUSSKY_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          FUSSKY_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           VERSION_NAME: ${{ inputs.versionName }}
         run: |
           chmod +x gradlew
@@ -76,6 +76,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: divido-aab
+          name: fussky-aab
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error

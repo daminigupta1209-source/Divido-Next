@@ -23,8 +23,8 @@ const NATIVE_AUTH_CALLBACK = 'com.fussky.app://auth-callback';
 // Where to land after a native sign-in (path + invite query). Kept in
 // localStorage rather than on the redirect URL so the Supabase allow-list
 // entry can stay an exact match.
-const RETURN_PATH_KEY = 'divido_native_oauth_return';
-const HANDLED_URL_KEY = 'divido_native_oauth_handled';
+const RETURN_PATH_KEY = 'fussky_native_oauth_return';
+const HANDLED_URL_KEY = 'fussky_native_oauth_handled';
 
 /** Signs in with Google. `suffix` is an optional `?invite=…`/`?joinGroupId=…` to resume after sign-in. */
 export async function signInWithGoogle(suffix = ''): Promise<void> {

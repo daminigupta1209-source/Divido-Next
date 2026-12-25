@@ -49,7 +49,7 @@ matches the one used to obtain the `code`.
 
 ## Request / response contract
 
-All requests are `POST` with header `Authorization: Bearer <divido-supabase-jwt>`
+All requests are `POST` with header `Authorization: Bearer <fussky-supabase-jwt>`
 and a JSON body containing an `action` field. All responses are JSON.
 
 Common failure responses (any action):

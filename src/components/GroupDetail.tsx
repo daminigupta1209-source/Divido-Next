@@ -211,8 +211,8 @@ export const GroupDetail: React.FC<GroupDetailProps> = ({
     window.addEventListener('click', handleGlobalClick);
 
     try {
-      if (sessionStorage.getItem('divido_open_members') === '1') {
-        sessionStorage.removeItem('divido_open_members');
+      if (sessionStorage.getItem('fussky_open_members') === '1') {
+        sessionStorage.removeItem('fussky_open_members');
         if (setShowFriendsList) setShowFriendsList(true);
       }
     } catch (e) {

@@ -133,7 +133,7 @@ export const PaybackPlan: React.FC<PaybackPlanProps> = ({
               >
                 Your Settlements{' '}
                 <img
-                  src="/divido_laughing_cat_mascot_1778063273427.png"
+                  src="/fussky_laughing_cat_mascot_1778063273427.png"
                   style={{ width: '18px', height: '18px', borderRadius: '50%' }}
                 />
               </h5>

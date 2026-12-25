@@ -14,8 +14,8 @@ test.describe("Past Member UI behaviors", () => {
     await page.goto("/");
     await page.evaluate(() => {
       localStorage.clear();
-      localStorage.setItem("divido_e2e_testing", "true");
-      localStorage.setItem("divido_mock_email", "e2e-past-member-ui@divido.app");
+      localStorage.setItem("fussky_e2e_testing", "true");
+      localStorage.setItem("fussky_mock_email", "e2e-past-member-ui@divido.app");
     });
     await page.reload();
     await page.waitForTimeout(3000);

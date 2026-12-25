@@ -1108,7 +1108,7 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
                         }}
                       >
                         <img
-                          src="/divido_laughing_cat_mascot_1778063273427.png"
+                          src="/fussky_laughing_cat_mascot_1778063273427.png"
                           alt="You"
                           style={{ width: '26px', height: '26px', borderRadius: '50%', objectFit: 'cover', border: '2px solid #FFFFFF' }}
                         />
@@ -2260,9 +2260,9 @@ export const ExpenseModal: React.FC<ExpenseModalProps> = ({
         onClose={() => setShowCurrPickerId(null)}
         onSelect={(selectedCurrency) => {
           setCurr(selectedCurrency);
-          localStorage.setItem('divido_last_used_currency', selectedCurrency);
+          localStorage.setItem('fussky_last_used_currency', selectedCurrency);
           if (localGId) {
-            localStorage.setItem(`divido_last_used_currency_${localGId}`, selectedCurrency);
+            localStorage.setItem(`fussky_last_used_currency_${localGId}`, selectedCurrency);
           }
           setShowCurrPickerId(null);
         }}

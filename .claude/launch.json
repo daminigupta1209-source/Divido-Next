@@ -2,7 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "divido",
+      "name": "fussky",
       "runtimeExecutable": "npm",
       "runtimeArgs": [
         "run",
@@ -11,7 +11,7 @@
       "port": 5173
     },
     {
-      "name": "divido-demo",
+      "name": "fussky-demo",
       "runtimeExecutable": "npm",
       "runtimeArgs": [
         "run",

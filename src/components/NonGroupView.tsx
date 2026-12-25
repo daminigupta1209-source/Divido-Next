@@ -239,19 +239,19 @@ export const NonGroupView: React.FC<NonGroupViewProps> = ({
   // total card AND the list below it.
   const [spendPeriod, setSpendPeriodState] = React.useState<SpendPeriod | 'custom'>(() => {
     try {
-      const v = localStorage.getItem('divido_personal_period');
+      const v = localStorage.getItem('fussky_personal_period');
       if (v === 'month' || v === 'year' || v === 'fiveYears' || v === 'all' || v === 'custom') return v;
     } catch { /* storage unavailable */ }
     return 'month';
   });
   const setSpendPeriod = (p: SpendPeriod | 'custom') => {
     setSpendPeriodState(p);
-    try { localStorage.setItem('divido_personal_period', p); } catch { /* storage unavailable */ }
+    try { localStorage.setItem('fussky_personal_period', p); } catch { /* storage unavailable */ }
   };
   // Custom range, both ends inclusive ('YYYY-MM-DD'). Defaults to this month so far.
   const [customRange, setCustomRangeState] = React.useState<{ from: string; to: string }>(() => {
     try {
-      const v = JSON.parse(localStorage.getItem('divido_personal_custom') || 'null');
+      const v = JSON.parse(localStorage.getItem('fussky_personal_custom') || 'null');
       if (v && /^\d{4}-\d{2}-\d{2}$/.test(v.from) && /^\d{4}-\d{2}-\d{2}$/.test(v.to) && v.from <= v.to) return v;
     } catch { /* storage unavailable / bad JSON */ }
     const today = todayDayKey(new Date());
@@ -259,7 +259,7 @@ export const NonGroupView: React.FC<NonGroupViewProps> = ({
   });
   const setCustomRange = (r: { from: string; to: string }) => {
     setCustomRangeState(r);
-    try { localStorage.setItem('divido_personal_custom', JSON.stringify(r)); } catch { /* storage unavailable */ }
+    try { localStorage.setItem('fussky_personal_custom', JSON.stringify(r)); } catch { /* storage unavailable */ }
   };
   const periodExps = React.useMemo(
     () => (spendPeriod === 'custom'
@@ -305,18 +305,18 @@ export const NonGroupView: React.FC<NonGroupViewProps> = ({
     const onSharePersonEv = () => {
       if (onSharePerson) onSharePerson(profilePerson, profilePersonThread.current, profileKeys);
     };
-    window.dispatchEvent(new CustomEvent('divido:nongroup-person', { detail: { open: !!onSharePerson, name: shown(profilePerson), email: people.find((x) => x.name.toLowerCase() === profilePerson.toLowerCase())?.email || '', avatar: avatarFor(profilePerson, people.find((x) => x.name.toLowerCase() === profilePerson.toLowerCase())?.email), avatarBg: AVATAR_BG[(cleanName(profilePerson).charCodeAt(0) || 0) % AVATAR_BG.length], status: personStatus(profilePerson) } }));
-    window.addEventListener('divido:share-person', onSharePersonEv);
+    window.dispatchEvent(new CustomEvent('fussky:nongroup-person', { detail: { open: !!onSharePerson, name: shown(profilePerson), email: people.find((x) => x.name.toLowerCase() === profilePerson.toLowerCase())?.email || '', avatar: avatarFor(profilePerson, people.find((x) => x.name.toLowerCase() === profilePerson.toLowerCase())?.email), avatarBg: AVATAR_BG[(cleanName(profilePerson).charCodeAt(0) || 0) % AVATAR_BG.length], status: personStatus(profilePerson) } }));
+    window.addEventListener('fussky:share-person', onSharePersonEv);
     window.addEventListener('popstate', onPop);
-    window.addEventListener('divido:header-back', onHeaderBack);
-    window.addEventListener('divido:add-expense', onAddExpense);
+    window.addEventListener('fussky:header-back', onHeaderBack);
+    window.addEventListener('fussky:add-expense', onAddExpense);
     return () => {
       try { sessionStorage.removeItem('dv_ng_person'); } catch { /* ignore */ }
-      window.dispatchEvent(new CustomEvent('divido:nongroup-person', { detail: { open: false } }));
-      window.removeEventListener('divido:share-person', onSharePersonEv);
+      window.dispatchEvent(new CustomEvent('fussky:nongroup-person', { detail: { open: false } }));
+      window.removeEventListener('fussky:share-person', onSharePersonEv);
       window.removeEventListener('popstate', onPop);
-      window.removeEventListener('divido:header-back', onHeaderBack);
-      window.removeEventListener('divido:add-expense', onAddExpense);
+      window.removeEventListener('fussky:header-back', onHeaderBack);
+      window.removeEventListener('fussky:add-expense', onAddExpense);
     };
   }, [profilePerson]);
 
@@ -343,16 +343,16 @@ export const NonGroupView: React.FC<NonGroupViewProps> = ({
       add();
     };
     // personal: true → header swaps "Non-Group" for my DP + "You".
-    window.dispatchEvent(new CustomEvent('divido:nongroup-person', { detail: { open: false, personal: true } }));
+    window.dispatchEvent(new CustomEvent('fussky:nongroup-person', { detail: { open: false, personal: true } }));
     window.addEventListener('popstate', onPop);
-    window.addEventListener('divido:header-back', onHeaderBack);
-    window.addEventListener('divido:add-expense', onAddExpense);
+    window.addEventListener('fussky:header-back', onHeaderBack);
+    window.addEventListener('fussky:add-expense', onAddExpense);
     return () => {
       try { sessionStorage.removeItem('dv_personal_open'); } catch { /* ignore */ }
-      window.dispatchEvent(new CustomEvent('divido:nongroup-person', { detail: { open: false, personal: false } }));
+      window.dispatchEvent(new CustomEvent('fussky:nongroup-person', { detail: { open: false, personal: false } }));
       window.removeEventListener('popstate', onPop);
-      window.removeEventListener('divido:header-back', onHeaderBack);
-      window.removeEventListener('divido:add-expense', onAddExpense);
+      window.removeEventListener('fussky:header-back', onHeaderBack);
+      window.removeEventListener('fussky:add-expense', onAddExpense);
     };
   }, [personalMode]);
 
@@ -385,7 +385,7 @@ export const NonGroupView: React.FC<NonGroupViewProps> = ({
   // link; everyone else (invited, or never shared) is yet to join.
   const ngJoinPending = React.useMemo(() => people.filter((p) => !(p.directGroupId && !p.pending)), [people]);
   const ngJoinedN = people.length - ngJoinPending.length;
-  const NG_JOIN_SNOOZE_KEY = 'divido_ng_join_snooze';
+  const NG_JOIN_SNOOZE_KEY = 'fussky_ng_join_snooze';
   const [ngJoinSnooze, setNgJoinSnooze] = React.useState<{ until: number; count: number } | null>(() => {
     try { return JSON.parse(localStorage.getItem(NG_JOIN_SNOOZE_KEY) || 'null'); } catch { return null; }
   });
@@ -416,8 +416,8 @@ export const NonGroupView: React.FC<NonGroupViewProps> = ({
       if (profilePerson) onSharePerson(profilePerson, profilePersonThread.current, profileKeys);
       else setShowSharePicker(true);
     };
-    window.addEventListener('divido:nongroup-share', on);
-    return () => window.removeEventListener('divido:nongroup-share', on);
+    window.addEventListener('fussky:nongroup-share', on);
+    return () => window.removeEventListener('fussky:nongroup-share', on);
   }, [profilePerson, onSharePerson]);
 
   // Options sheet → "Delete Non-Group": the open person's request is rebuilt
@@ -425,8 +425,8 @@ export const NonGroupView: React.FC<NonGroupViewProps> = ({
   const deleteRequestRef = React.useRef<(() => void) | null>(null);
   React.useEffect(() => {
     const on = () => deleteRequestRef.current?.();
-    window.addEventListener('divido:nongroup-delete', on);
-    return () => window.removeEventListener('divido:nongroup-delete', on);
+    window.addEventListener('fussky:nongroup-delete', on);
+    return () => window.removeEventListener('fussky:nongroup-delete', on);
   }, []);
 
   const searchLower = searchQuery.trim().toLowerCase();
@@ -477,7 +477,7 @@ export const NonGroupView: React.FC<NonGroupViewProps> = ({
   const openPersonAvatar = profilePerson ? avatarFor(profilePerson, openPersonEmail) : '';
   React.useEffect(() => {
     if (!profilePerson || !openPersonAvatar) return;
-    window.dispatchEvent(new CustomEvent('divido:nongroup-person', { detail: { open: !!onSharePerson, name: shown(profilePerson), email: openPersonEmail, avatar: openPersonAvatar, avatarBg: AVATAR_BG[(cleanName(profilePerson).charCodeAt(0) || 0) % AVATAR_BG.length], status: personStatus(profilePerson) } }));
+    window.dispatchEvent(new CustomEvent('fussky:nongroup-person', { detail: { open: !!onSharePerson, name: shown(profilePerson), email: openPersonEmail, avatar: openPersonAvatar, avatarBg: AVATAR_BG[(cleanName(profilePerson).charCodeAt(0) || 0) % AVATAR_BG.length], status: personStatus(profilePerson) } }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profilePerson, openPersonAvatar, openPersonEmail]);
   const Avatar: React.FC<{ name: string; email?: string; size?: number }> = ({ name, email, size = 38 }) => {
@@ -1185,7 +1185,7 @@ export const NonGroupView: React.FC<NonGroupViewProps> = ({
                 style={{ background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: '20px', boxShadow: '0 2px 10px rgba(0,0,0,0.04)', display: 'flex', alignItems: 'center', gap: '12px', padding: '16px', cursor: 'pointer' }}
               >
                 <img
-                  src="/divido_laughing_cat_mascot_1778063273427.png"
+                  src="/fussky_laughing_cat_mascot_1778063273427.png"
                   alt=""
                   style={{ width: '40px', height: '40px', borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
                 />

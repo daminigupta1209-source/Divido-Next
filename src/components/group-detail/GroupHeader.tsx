@@ -77,7 +77,7 @@ export const GroupHeader: React.FC<GroupHeaderProps> = ({
   const amIPastMember = isPastMemberOf(selectedGroup, me);
   // Group bell "seen" marker (per group, this device): the red badge counts
   // only notes newer than the last time the bell was opened.
-  const bellKey = `divido_bell_seen_${selectedId}`;
+  const bellKey = `fussky_bell_seen_${selectedId}`;
   const [bellSeenAt, setBellSeenAt] = React.useState<number>(() => {
     try { return Number(localStorage.getItem(bellKey) || 0); } catch { return 0; }
   });
@@ -93,7 +93,7 @@ export const GroupHeader: React.FC<GroupHeaderProps> = ({
   // My own join/leave/rejoin notes are for the others: keep them out of my bell.
   const isAboutMe = (title: string | undefined): boolean => {
     const t = String(title || '').trim().toLowerCase();
-    const names = [me, (typeof localStorage !== 'undefined' && selectedId != null ? localStorage.getItem(`divido_identity_${selectedId}`) : '') || '']
+    const names = [me, (typeof localStorage !== 'undefined' && selectedId != null ? localStorage.getItem(`fussky_identity_${selectedId}`) : '') || '']
       .map((x) => String(x || '').replace(/\s*\(me\)$/i, '').replace(/\s*\(Left\)$/i, '').trim().toLowerCase())
       .filter(Boolean);
     return names.some((nm) => t === nm + ' left' || t === nm + ' joined' || t === nm + ' rejoined' || t === nm + ' was removed');

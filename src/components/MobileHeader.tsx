@@ -134,7 +134,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
   const amIPastMember = isPastMemberOf(selectedGroup, me);
   // Group bell "seen" marker (per group, this device): the red badge counts
   // only notes newer than the last time the bell was opened.
-  const bellKey = `divido_bell_seen_${selectedId}`;
+  const bellKey = `fussky_bell_seen_${selectedId}`;
   const [bellSeenAt, setBellSeenAt] = React.useState<number>(() => {
     try { return Number(localStorage.getItem(bellKey) || 0); } catch { return 0; }
   });
@@ -150,7 +150,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
   // My own join/leave/rejoin notes are for the others: keep them out of my bell.
   const isAboutMe = (title: string | undefined): boolean => {
     const t = String(title || '').trim().toLowerCase();
-    const names = [me, (typeof localStorage !== 'undefined' && selectedId != null ? localStorage.getItem(`divido_identity_${selectedId}`) : '') || '']
+    const names = [me, (typeof localStorage !== 'undefined' && selectedId != null ? localStorage.getItem(`fussky_identity_${selectedId}`) : '') || '']
       .map((x) => String(x || '').replace(/\s*\(me\)$/i, '').replace(/\s*\(Left\)$/i, '').trim().toLowerCase())
       .filter(Boolean);
     return names.some((nm) => t === nm + ' left' || t === nm + ' joined' || t === nm + ' rejoined' || t === nm + ' was removed');
@@ -313,8 +313,8 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
       setNonGroupPersonStatus(d?.status === 'joined' || d?.status === 'pending' ? d.status : 'private');
       if (!d?.name) setShowPersonCard(false);
     };
-    window.addEventListener('divido:nongroup-person', on);
-    return () => window.removeEventListener('divido:nongroup-person', on);
+    window.addEventListener('fussky:nongroup-person', on);
+    return () => window.removeEventListener('fussky:nongroup-person', on);
   }, []);
 
   const relTime = (dateStr: string) => {
@@ -448,7 +448,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
             <button
               onClick={() => {
                 // Let an open sub-screen (e.g. a Non-Group person) close first.
-                const ev = new Event('divido:header-back', { cancelable: true });
+                const ev = new Event('fussky:header-back', { cancelable: true });
                 if (!window.dispatchEvent(ev)) return;
                 if (groupDetailTab === 'balances' || groupDetailTab === 'photos') {
                   if (setGroupDetailTab) setGroupDetailTab('expenses');
@@ -826,7 +826,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
                     type="button"
                     aria-label="Invite"
                     title="Invite"
-                    onClick={(e) => { e.stopPropagation(); window.dispatchEvent(new Event('divido:share-person')); }}
+                    onClick={(e) => { e.stopPropagation(); window.dispatchEvent(new Event('fussky:share-person')); }}
                     style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94A3B8', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, padding: 0, borderRadius: '8px' }}
                   >
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -1074,12 +1074,12 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
                     // Only with a person's screen open (never the whole bucket).
                     onDeleteNonGroup={selectedId === 'STANDALONE' && nonGroupPersonName && !nonGroupPersonalOpen ? () => {
                       setMobileShowGroupOptionsMenu(false);
-                      window.dispatchEvent(new Event('divido:nongroup-delete'));
+                      window.dispatchEvent(new Event('fussky:nongroup-delete'));
                     } : undefined}
                     // The You (personal) page is only mine: nothing to share.
                     onShareLink={nonGroupPersonalOpen ? undefined : () => {
                       setMobileShowGroupOptionsMenu(false);
-                      if (selectedId === 'STANDALONE') window.dispatchEvent(new Event('divido:nongroup-share'));
+                      if (selectedId === 'STANDALONE') window.dispatchEvent(new Event('fussky:nongroup-share'));
                       else if (onInviteFriend) onInviteFriend();
                     }}
                   />

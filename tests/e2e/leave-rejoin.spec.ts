@@ -47,8 +47,8 @@ test.describe("Member Leave and Rejoin flow", () => {
     await pageA.goto("/");
     await pageA.evaluate(() => {
       localStorage.clear();
-      localStorage.setItem("divido_e2e_testing", "true");
-      localStorage.setItem("divido_mock_email", "e2e-test-inviter@divido.app");
+      localStorage.setItem("fussky_e2e_testing", "true");
+      localStorage.setItem("fussky_mock_email", "e2e-test-inviter@divido.app");
     });
     await pageA.reload();
 
@@ -111,8 +111,8 @@ test.describe("Member Leave and Rejoin flow", () => {
     await pageB.goto("/");
     await pageB.evaluate(() => {
       localStorage.clear();
-      localStorage.setItem("divido_e2e_testing", "true");
-      localStorage.setItem("divido_mock_email", "e2e-test-invitee@divido.app");
+      localStorage.setItem("fussky_e2e_testing", "true");
+      localStorage.setItem("fussky_mock_email", "e2e-test-invitee@divido.app");
     });
     await pageB.goto(inviteLink);
     
@@ -169,9 +169,9 @@ test.describe("Member Leave and Rejoin flow", () => {
     await pageB.goto("/");
     await pageB.evaluate(() => {
       localStorage.clear();
-      localStorage.setItem("divido_e2e_testing", "true");
-      localStorage.setItem("divido_mock_email", "e2e-test-invitee@divido.app");
-      localStorage.setItem("divido_username", "Husky");
+      localStorage.setItem("fussky_e2e_testing", "true");
+      localStorage.setItem("fussky_mock_email", "e2e-test-invitee@divido.app");
+      localStorage.setItem("fussky_username", "Husky");
     });
 
     await pageB.goto(rejoinLink);
@@ -219,8 +219,8 @@ test.describe("Member Leave and Rejoin flow", () => {
     await pageA.goto("/");
     await pageA.evaluate(() => {
       localStorage.clear();
-      localStorage.setItem("divido_e2e_testing", "true");
-      localStorage.setItem("divido_mock_email", "e2e-test-inviter@divido.app");
+      localStorage.setItem("fussky_e2e_testing", "true");
+      localStorage.setItem("fussky_mock_email", "e2e-test-inviter@divido.app");
     });
     await pageA.reload();
     await pageA.waitForTimeout(3000);
@@ -271,8 +271,8 @@ test.describe("Member Leave and Rejoin flow", () => {
     await pageB.goto("/");
     await pageB.evaluate(() => {
       localStorage.clear();
-      localStorage.setItem("divido_e2e_testing", "true");
-      localStorage.setItem("divido_mock_email", "e2e-test-invitee@divido.app");
+      localStorage.setItem("fussky_e2e_testing", "true");
+      localStorage.setItem("fussky_mock_email", "e2e-test-invitee@divido.app");
     });
     await pageB.goto(inviteLink);
     await pageB.waitForTimeout(2000);

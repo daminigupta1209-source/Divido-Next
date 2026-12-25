@@ -33,8 +33,8 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess, currentTheme, invi
       setLoading(true);
       setTimeout(() => {
         const mockName = 'Google User';
-        localStorage.setItem('divido_authenticated', 'true');
-        localStorage.setItem('divido_username', mockName);
+        localStorage.setItem('fussky_authenticated', 'true');
+        localStorage.setItem('fussky_username', mockName);
         onLoginSuccess(mockName);
         setLoading(false);
       }, 800);
@@ -179,7 +179,7 @@ export const Login: React.FC<LoginProps> = ({ onLoginSuccess, currentTheme, invi
           }}
         >
           <img
-            src="/divido_laughing_cat_mascot_1778063273427.png"
+            src="/fussky_laughing_cat_mascot_1778063273427.png"
             style={{
               width: '100%',
               height: '100%',

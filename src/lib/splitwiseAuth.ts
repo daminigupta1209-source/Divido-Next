@@ -20,7 +20,7 @@ import { getPublicOrigin } from './publicUrl';
 const SPLITWISE_AUTHORIZE_URL = 'https://www.splitwise.com/oauth/authorize';
 const NATIVE_URL_SCHEME = 'com.fussky.app';
 const NATIVE_CALLBACK_HOST = 'splitwise-callback';
-const OAUTH_STORAGE_KEY = 'divido_splitwise_oauth';
+const OAUTH_STORAGE_KEY = 'fussky_splitwise_oauth';
 const OAUTH_STATE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 
 export type OAuthPlatform = 'w' | 'n';

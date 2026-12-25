@@ -48,7 +48,7 @@ export const Onboarding: React.FC<OnboardingProps> = ({
           }}
         >
           <img
-            src="/divido_laughing_cat_mascot_1778063273427.png"
+            src="/fussky_laughing_cat_mascot_1778063273427.png"
             style={{
               width: '100%',
               height: '100%',

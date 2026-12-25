@@ -1,5 +1,12 @@
 {
   "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/divido_laughing_cat_mascot_1778063273427.png",
+      "destination": "/fussky_laughing_cat_mascot_1778063273427.png",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/splitwise-callback",

@@ -5,8 +5,8 @@ test.describe("Unauthenticated Authentication Gating", () => {
     await page.goto("/");
     await page.evaluate(() => {
       localStorage.clear();
-      localStorage.setItem("divido_e2e_testing", "true");
-      localStorage.setItem("divido_force_logged_out", "true");
+      localStorage.setItem("fussky_e2e_testing", "true");
+      localStorage.setItem("fussky_force_logged_out", "true");
     });
     await page.reload();
 

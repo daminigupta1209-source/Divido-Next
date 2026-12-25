@@ -72,7 +72,7 @@ export const getPersonKey = (group: Group | undefined | null, name: string): str
 // in order:
 //   1. signed-in email — stable across ALL groups, so preferred whenever the
 //      group carries it as a member identity;
-//   2. per-group claim (divido_identity_<gid>), full username, then first name —
+//   2. per-group claim (fussky_identity_<gid>), full username, then first name —
 //      whichever first resolves (via getPersonKey) to a REAL identity value that
 //      exists in this group's memberIdentities.
 // Falls back to getPersonKey(group, claim || firstName) so behaviour never
@@ -167,7 +167,7 @@ export const upiFor = (
 // keyed by the person's stable identity (email / person_id) when known, else by
 // their normalized name. Dismissing only hides them from suggestions — it never
 // touches groups, expenses or balances, and they can still be re-added by name.
-const DISMISSED_PEOPLE_KEY = 'dividoDismissedPeople';
+const DISMISSED_PEOPLE_KEY = 'fusskyDismissedPeople';
 
 export const dismissedPersonKey = (s: { name: string; identity?: string; email?: string }): string => {
   const id = (s.identity || s.email || '').trim().toLowerCase();
@@ -183,7 +183,7 @@ export const dismissPerson = (s: { name: string; identity?: string; email?: stri
   const key = dismissedPersonKey(s);
   if (!syncedDismissedPeople.includes(key)) {
     syncedDismissedPeople = [...syncedDismissedPeople, key];
-    window.dispatchEvent(new CustomEvent('divido-dismiss-person', { detail: key }));
+    window.dispatchEvent(new CustomEvent('fussky-dismiss-person', { detail: key }));
   }
 };
 

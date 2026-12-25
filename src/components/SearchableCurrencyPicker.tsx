@@ -17,7 +17,7 @@ export const SearchableCurrencyPicker: React.FC<SearchableCurrencyPickerProps> =
 }) => {
   const [search, setSearch] = useState('');
   const [usage, setUsage] = useState<Record<string, number>>(() => {
-    const saved = localStorage.getItem('divido_currency_usage');
+    const saved = localStorage.getItem('fussky_currency_usage');
     return saved ? JSON.parse(saved) : { '₹': 100, '$': 50, '€': 30, '£': 20 }; // Sensible defaults
   });
 
@@ -59,7 +59,7 @@ export const SearchableCurrencyPicker: React.FC<SearchableCurrencyPickerProps> =
   const handleSelect = (symbol: string) => {
     const newUsage = { ...usage, [symbol]: (usage[symbol] || 0) + 1 };
     setUsage(newUsage);
-    localStorage.setItem('divido_currency_usage', JSON.stringify(newUsage));
+    localStorage.setItem('fussky_currency_usage', JSON.stringify(newUsage));
     onSelect(symbol);
     onClose();
   };

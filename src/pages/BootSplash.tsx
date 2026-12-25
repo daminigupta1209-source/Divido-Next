@@ -12,12 +12,12 @@ export function BootSplash() {
       <div style={{
         width: '96px', height: '96px', borderRadius: '24px', overflow: 'hidden',
         boxShadow: '0 12px 32px rgba(0,0,0,0.14)',
-        animation: 'divido-splash-pulse 1.4s ease-in-out infinite',
+        animation: 'fussky-splash-pulse 1.4s ease-in-out infinite',
       }}>
-        <img src="/divido_laughing_cat_mascot_1778063273427.png" alt="Fussky" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        <img src="/fussky_laughing_cat_mascot_1778063273427.png" alt="Fussky" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
       </div>
       <div style={{ fontSize: '19px', fontWeight: 900, color: 'var(--t)', letterSpacing: '-0.3px' }}>Fussky</div>
-      <style>{`@keyframes divido-splash-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }`}</style>
+      <style>{`@keyframes fussky-splash-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }`}</style>
     </div>
   );
 }

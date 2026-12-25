@@ -21,13 +21,13 @@ const genPersonId = (): string =>
 // person). Race-free: the id is chosen before the member is added.
 const pickPersonId = (groupId: string | number, name: string): string => {
   try {
-    const raw = localStorage.getItem('divido_person_link');
+    const raw = localStorage.getItem('fussky_person_link');
     const map = raw ? JSON.parse(raw) : {};
     const key = `${groupId}::${name}`;
     if (map[key]) {
       const v = map[key];
       delete map[key];
-      localStorage.setItem('divido_person_link', JSON.stringify(map));
+      localStorage.setItem('fussky_person_link', JSON.stringify(map));
       return v;
     }
   } catch { /* ignore */ }
@@ -65,7 +65,7 @@ const isSyncLockActive = (key: string): boolean => {
   return Number.isFinite(t) ? Date.now() - t < SYNC_LOCK_TTL_MS : false;
 };
 
-const GID_MAP_KEY = 'divido_gid_map';
+const GID_MAP_KEY = 'fussky_gid_map';
 const isTempGroupId = (id: any): boolean => Number(id) > 2147483647;
 
 const rememberGidRemap = (tempId: any, dbId: any): void => {
@@ -194,9 +194,9 @@ export function useSupabaseSync({
 
   if (!initializedRef.current) {
     try {
-      const savedGroups = localStorage.getItem('divido_last_synced_groups') || localStorage.getItem('divido_groups');
+      const savedGroups = localStorage.getItem('fussky_last_synced_groups') || localStorage.getItem('fussky_groups');
       if (savedGroups) prevGroupsRef.current = JSON.parse(savedGroups);
-      const savedExpenses = localStorage.getItem('divido_last_synced_expenses') || localStorage.getItem('divido_expenses');
+      const savedExpenses = localStorage.getItem('fussky_last_synced_expenses') || localStorage.getItem('fussky_expenses');
       if (savedExpenses) prevExpensesRef.current = JSON.parse(savedExpenses);
     } catch (e) {
       console.error('Error loading last synced state:', e);
@@ -277,7 +277,7 @@ export function useSupabaseSync({
         let groupIds: any[] = [];
         let memberRecords: any[] = [];
 
-        const resolvedEmail = session?.user?.email || (import.meta.env.DEV && localStorage.getItem('divido_e2e_testing') === 'true' ? localStorage.getItem('divido_mock_email') : null);
+        const resolvedEmail = session?.user?.email || (import.meta.env.DEV && localStorage.getItem('fussky_e2e_testing') === 'true' ? localStorage.getItem('fussky_mock_email') : null);
         if (resolvedEmail) {
           // 1. Fetch group memberships for this user
           const { data: userMems, error: memsErr } = await supabase
@@ -548,7 +548,7 @@ export function useSupabaseSync({
             const myRow = mine.find((m: any) => !/\(Left\)\s*$/i.test(String(m.name || '')) && !m.is_removed)
               || mine.find((m: any) => !m.is_removed) || mine[0];
             if (myRow?.name) {
-              localStorage.setItem(`divido_identity_${group.id}`, myRow.name.replace(/\s*\(Left\)$/i, ''));
+              localStorage.setItem(`fussky_identity_${group.id}`, myRow.name.replace(/\s*\(Left\)$/i, ''));
             }
           }
           // A member is truly pending only if:
@@ -644,10 +644,10 @@ export function useSupabaseSync({
 
         // Safety: backup current local data before overwriting with cloud data
         try {
-          const localGroups = localStorage.getItem('divido_groups');
-          const localExpenses = localStorage.getItem('divido_expenses');
-          if (localGroups) localStorage.setItem('divido_backup_groups', localGroups);
-          if (localExpenses) localStorage.setItem('divido_backup_expenses', localExpenses);
+          const localGroups = localStorage.getItem('fussky_groups');
+          const localExpenses = localStorage.getItem('fussky_expenses');
+          if (localGroups) localStorage.setItem('fussky_backup_groups', localGroups);
+          if (localExpenses) localStorage.setItem('fussky_backup_expenses', localExpenses);
         } catch (e) { /* quota exceeded — ignore */ }
 
         const unsynced = groups.filter(g => g.pendingSync);
@@ -743,9 +743,9 @@ export function useSupabaseSync({
         baselineGenRef.current++;
         setBaselineGen(baselineGenRef.current);
         prevGroupsRef.current = loadedGroups;
-        localStorage.setItem('divido_last_synced_groups', JSON.stringify(loadedGroups));
+        localStorage.setItem('fussky_last_synced_groups', JSON.stringify(loadedGroups));
         prevExpensesRef.current = loadedExpenses;
-        localStorage.setItem('divido_last_synced_expenses', JSON.stringify(loadedExpenses));
+        localStorage.setItem('fussky_last_synced_expenses', JSON.stringify(loadedExpenses));
 
         // Functional update: keep any group created locally while this load was in
         // flight (not yet in the reconciled list) instead of overwriting it — groups
@@ -898,21 +898,21 @@ export function useSupabaseSync({
             next = [...fresh, ...synced.filter((g) => !freshIds.has(String(g.id)) && !prevIds.has(String(g.id)))];
           }
           prevGroupsRef.current = next;
-          localStorage.setItem('divido_last_synced_groups', JSON.stringify(next));
+          localStorage.setItem('fussky_last_synced_groups', JSON.stringify(next));
         };
 
         const { data: { session } } = await supabase.auth.getSession();
         let userEmail = session?.user?.email;
 
-        if (!userEmail && import.meta.env.DEV && localStorage.getItem('divido_e2e_testing') === 'true') {
-          userEmail = localStorage.getItem('divido_mock_email') || 'e2e-test-guest@divido.app';
+        if (!userEmail && import.meta.env.DEV && localStorage.getItem('fussky_e2e_testing') === 'true') {
+          userEmail = localStorage.getItem('fussky_mock_email') || 'e2e-test-guest@divido.app';
         }
 
         // If guest (no email) and we have groups, do not try to sync groups (they cannot create groups)
         if (!userEmail && groups.length > 0 && prev.length === 0) {
           // If loading for first time as guest, skip syncing to prevent overwriting
           prevGroupsRef.current = groups;
-          localStorage.setItem('divido_last_synced_groups', JSON.stringify(groups));
+          localStorage.setItem('fussky_last_synced_groups', JSON.stringify(groups));
           return;
         }
 
@@ -943,7 +943,7 @@ export function useSupabaseSync({
             }
 
             // Sync Lock: skip if this temporary group is already uploading in another active task
-            const lockKey = `divido_syncing_${g.id}`;
+            const lockKey = `fussky_syncing_${g.id}`;
             if (isSyncLockActive(lockKey)) {
               if (import.meta.env.DEV) console.log(`Group ${g.name} (temp ID: ${g.id}) is already syncing. Skipping duplicate request.`);
               continue;
@@ -1401,7 +1401,7 @@ export function useSupabaseSync({
         // are re-sent next pass (upsert by id / field update) - idempotent.
         if (baselineGenRef.current === genAtStart) {
           prevExpensesRef.current = newBaseline;
-          localStorage.setItem('divido_last_synced_expenses', JSON.stringify(newBaseline));
+          localStorage.setItem('fussky_last_synced_expenses', JSON.stringify(newBaseline));
         }
         // Functional update: only patch the uploaded attachment URLs onto the LATEST
         // state, so edits made while this (slow, network-bound) pass ran survive.
