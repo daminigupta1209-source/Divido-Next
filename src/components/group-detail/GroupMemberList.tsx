@@ -114,8 +114,8 @@ export const GroupMemberList: React.FC<GroupMemberListProps> = ({
     if (!isAddingInline) return;
     // Guard against a duplicate marker (e.g. StrictMode double-invoke) so a single
     // history.back() reliably closes the screen.
-    if (!(window.history.state && (window.history.state as any).dividoAddFriend)) {
-      window.history.pushState({ _divido: true, dividoAddFriend: true }, '');
+    if (!(window.history.state && (window.history.state as any).fusskyAddFriend)) {
+      window.history.pushState({ _fussky: true, fusskyAddFriend: true }, '');
     }
     const onPop = () => { setIsAddingInline(false); };
     window.addEventListener('popstate', onPop);

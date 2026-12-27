@@ -60,14 +60,14 @@ export const GroupGallery: React.FC<GroupGalleryProps> = ({
   const photoViewerOpen = activePhotoIndex !== null;
   React.useEffect(() => {
     if (!photoViewerOpen) return;
-    window.history.pushState({ ...(window.history.state || {}), dividoPhotoViewer: true }, '');
+    window.history.pushState({ ...(window.history.state || {}), fusskyPhotoViewer: true }, '');
     const onPop = () => setActivePhotoIndex(null);
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, [photoViewerOpen]);
   // ✕ / tap outside: go back through that entry so none is left behind.
   const closePhotoViewer = () => {
-    if (window.history.state?.dividoPhotoViewer) window.history.back();
+    if (window.history.state?.fusskyPhotoViewer) window.history.back();
     else setActivePhotoIndex(null);
   };
 

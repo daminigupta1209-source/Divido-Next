@@ -287,10 +287,10 @@ export const NonGroupView: React.FC<NonGroupViewProps> = ({
     if (!profilePerson) return;
     try { sessionStorage.setItem('dv_ng_person', profilePerson); sessionStorage.setItem('dv_ng_person_keys', profileKeys.join(',')); } catch { /* ignore */ }
     // After a refresh the entry is already there; don't stack a second one.
-    if (!(window.history.state && window.history.state.dividoNonGroupProfile)) window.history.pushState({ dividoNonGroupProfile: true }, '');
+    if (!(window.history.state && window.history.state.fusskyNonGroupProfile)) window.history.pushState({ fusskyNonGroupProfile: true }, '');
     // Landing back ON this screen's entry (e.g. a menu above it closed) must
     // not close the person; only stepping back past it does.
-    const onPop = (e: PopStateEvent) => { if (e.state && e.state.dividoNonGroupProfile) return; setProfilePerson(null); };
+    const onPop = (e: PopStateEvent) => { if (e.state && e.state.fusskyNonGroupProfile) return; setProfilePerson(null); };
     // The top-bar back arrow asks first; while a person is open it closes
     // them (pops the entry pushed above) instead of leaving Non-Group.
     const onHeaderBack = (ev: Event) => { ev.preventDefault(); window.history.back(); };
@@ -332,8 +332,8 @@ export const NonGroupView: React.FC<NonGroupViewProps> = ({
     if (!personalMode) return;
     try { sessionStorage.setItem('dv_personal_open', '1'); } catch { /* ignore */ }
     // After a refresh the entry is already there; don't stack a second one.
-    if (!(window.history.state && window.history.state.dividoPersonalExpenses)) window.history.pushState({ dividoPersonalExpenses: true }, '');
-    const onPop = (e: PopStateEvent) => { if (e.state && e.state.dividoPersonalExpenses) return; setPersonalMode(false); };
+    if (!(window.history.state && window.history.state.fusskyPersonalExpenses)) window.history.pushState({ fusskyPersonalExpenses: true }, '');
+    const onPop = (e: PopStateEvent) => { if (e.state && e.state.fusskyPersonalExpenses) return; setPersonalMode(false); };
     const onHeaderBack = (ev: Event) => { ev.preventDefault(); window.history.back(); };
     // Bottom "+ Expense" while personal expenses are open → log a new one.
     const onAddExpense = (ev: Event) => {

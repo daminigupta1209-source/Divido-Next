@@ -817,7 +817,7 @@ export function useSupabaseSync({
     };
 
     const channel = supabase
-      .channel('divido_realtime_sync')
+      .channel('fussky_realtime_sync')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'group_members' }, async (payload) => {
         const newRow = payload.new as any;
         const oldRow = payload.old as any;
@@ -905,7 +905,7 @@ export function useSupabaseSync({
         let userEmail = session?.user?.email;
 
         if (!userEmail && import.meta.env.DEV && localStorage.getItem('fussky_e2e_testing') === 'true') {
-          userEmail = localStorage.getItem('fussky_mock_email') || 'e2e-test-guest@divido.app';
+          userEmail = localStorage.getItem('fussky_mock_email') || 'e2e-test-guest@fussky.test';
         }
 
         // If guest (no email) and we have groups, do not try to sync groups (they cannot create groups)

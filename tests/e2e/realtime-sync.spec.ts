@@ -87,7 +87,7 @@ test.describe("Multi-User Real-Time Syncing", () => {
     await pageB.evaluate(() => {
       localStorage.clear();
       localStorage.setItem("fussky_e2e_testing", "true");
-      localStorage.setItem("fussky_mock_email", "e2e-realtime-husky@divido.app");
+      localStorage.setItem("fussky_mock_email", "e2e-realtime-husky@fussky.test");
     });
     await pageB.reload();
     await pageB.waitForTimeout(2000);

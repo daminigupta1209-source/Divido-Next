@@ -297,7 +297,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
   // Phone back closes the details page (back onto the person's screen).
   React.useEffect(() => {
     if (!showPersonCard) return;
-    window.history.pushState({ dividoNonGroupProfile: true, dividoPersonDetails: true }, '');
+    window.history.pushState({ fusskyNonGroupProfile: true, fusskyPersonDetails: true }, '');
     const onPop = () => setShowPersonCard(false);
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);

@@ -1,5 +1,6 @@
 // Must stay first: moves saved data to the new key names before anything reads it.
 import './lib/migrateStorageKeys'
+import './lib/migrateHistoryState'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Capacitor } from '@capacitor/core'

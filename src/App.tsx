@@ -147,7 +147,7 @@ const sessionEmailForInvite = (session: { user?: { email?: string | null } | nul
   if (email) return email;
   try {
     if (import.meta.env.DEV && localStorage.getItem('fussky_e2e_testing') === 'true' && localStorage.getItem('fussky_force_logged_out') !== 'true') {
-      return localStorage.getItem('fussky_mock_email') || 'e2e-test-guest@divido.app';
+      return localStorage.getItem('fussky_mock_email') || 'e2e-test-guest@fussky.test';
     }
   } catch { /* storage unavailable */ }
   return '';
@@ -202,7 +202,7 @@ const getSavedUiState = () => {
       }
     } catch { /* malformed saved intent — fall through */ }
     const st = window.history.state;
-    if (st && st._divido && st.uiState) {
+    if (st && st._fussky && st.uiState) {
       return st.uiState;
     }
     const saved = sessionStorage.getItem('fussky_ui_state');
@@ -396,7 +396,7 @@ function App() {
   const [showDeleteAccountModal, setShowDeleteAccountModal] = useState<boolean>(false);
   const [userEmail, setUserEmail] = useState<string>(() => {
     if (import.meta.env.DEV && localStorage.getItem('fussky_e2e_testing') === 'true' && localStorage.getItem('fussky_force_logged_out') !== 'true') {
-      return localStorage.getItem('fussky_mock_email') || 'e2e-test-guest@divido.app';
+      return localStorage.getItem('fussky_mock_email') || 'e2e-test-guest@fussky.test';
     }
     return localStorage.getItem('fussky_email') || '';
   });
@@ -709,7 +709,7 @@ function App() {
         return;
       }
       const st = e.state;
-      if (st && st._divido && st.uiState) {
+      if (st && st._fussky && st.uiState) {
         isNavigatingHistory.current = true;
         const ui = st.uiState;
         
@@ -738,7 +738,7 @@ function App() {
         try {
           sessionStorage.setItem('fussky_ui_state', JSON.stringify(ui));
         } catch {}
-      } else if (st && (st.dividoNonGroupProfile || st.dividoPersonalExpenses)) {
+      } else if (st && (st.fusskyNonGroupProfile || st.fusskyPersonalExpenses)) {
         // Back onto a Non-Group sub-screen's own entry: the sub-screen stays
         // open, and whatever was open above it (notifications, menu, a modal)
         // closes. Nothing is pushed.
@@ -760,7 +760,7 @@ function App() {
         return;
       } else {
         const currentUi = getUiState();
-        window.history.pushState({ _divido: true, uiState: currentUi }, '');
+        window.history.pushState({ _fussky: true, uiState: currentUi }, '');
         try {
           sessionStorage.setItem('fussky_ui_state', JSON.stringify(currentUi));
         } catch {}
@@ -774,9 +774,9 @@ function App() {
     // menu opens, and overwriting that entry made closing the menu also close
     // the person / You screen.)
     const hs = window.history.state;
-    if (!hs?._divido && !hs?.dividoNonGroupProfile && !hs?.dividoPersonalExpenses) {
+    if (!hs?._fussky && !hs?.fusskyNonGroupProfile && !hs?.fusskyPersonalExpenses) {
       const initialUi = getUiState();
-      window.history.replaceState({ _divido: true, uiState: initialUi }, '');
+      window.history.replaceState({ _fussky: true, uiState: initialUi }, '');
       try {
         sessionStorage.setItem('fussky_ui_state', JSON.stringify(initialUi));
       } catch {}
@@ -803,7 +803,7 @@ function App() {
       setView('summary');
       setSelectedId(null);
       const homeUi = { ...getUiState(), view: 'summary', selectedId: null };
-      window.history.replaceState({ _divido: true, uiState: homeUi }, '');
+      window.history.replaceState({ _fussky: true, uiState: homeUi }, '');
       try { sessionStorage.setItem('fussky_ui_state', JSON.stringify(homeUi)); } catch {}
       return;
     }
@@ -841,7 +841,7 @@ function App() {
       ui.showFriendsList, ui.showSplitwiseImport,
     ].filter(Boolean).length;
 
-    if (cur?._divido && cur.uiState) {
+    if (cur?._fussky && cur.uiState) {
       const prev = cur.uiState;
       const isSameId = (a: any, b: any) => {
         if (a === b) return true;
@@ -893,7 +893,7 @@ function App() {
       // Replace the current entry instead, so closing the new overlay returns to
       // the clean screen.
       if (sameScreen && overlayCount(currentUi) > 0 && overlayCount(currentUi) === overlayCount(prev)) {
-        window.history.replaceState({ _divido: true, uiState: currentUi }, '');
+        window.history.replaceState({ _fussky: true, uiState: currentUi }, '');
         try { sessionStorage.setItem('fussky_ui_state', JSON.stringify(currentUi)); } catch {}
         return;
       }
@@ -908,7 +908,7 @@ function App() {
         isTopLevel(currentUi.view, currentUi.analyticsGroupId, currentUi.selectedId) &&
         overlayCount(currentUi) === 0 && overlayCount(prev) === 0
       ) {
-        window.history.replaceState({ _divido: true, uiState: currentUi }, '');
+        window.history.replaceState({ _fussky: true, uiState: currentUi }, '');
         try { sessionStorage.setItem('fussky_ui_state', JSON.stringify(currentUi)); } catch {}
         return;
       }
@@ -917,13 +917,13 @@ function App() {
     // Sitting on a Non-Group sub-screen's own entry with nothing open on top
     // (e.g. right after a refresh): adopt that entry instead of stacking a new
     // one, keeping its marker so back / menu-close behave.
-    if (!cur?._divido && (cur?.dividoNonGroupProfile || cur?.dividoPersonalExpenses) && overlayCount(currentUi) === 0) {
-      window.history.replaceState({ ...cur, _divido: true, uiState: currentUi }, '');
+    if (!cur?._fussky && (cur?.fusskyNonGroupProfile || cur?.fusskyPersonalExpenses) && overlayCount(currentUi) === 0) {
+      window.history.replaceState({ ...cur, _fussky: true, uiState: currentUi }, '');
       try { sessionStorage.setItem('fussky_ui_state', JSON.stringify(currentUi)); } catch {}
       return;
     }
 
-    window.history.pushState({ _divido: true, uiState: currentUi }, '');
+    window.history.pushState({ _fussky: true, uiState: currentUi }, '');
     try {
       sessionStorage.setItem('fussky_ui_state', JSON.stringify(currentUi));
     } catch {}
@@ -1484,7 +1484,7 @@ function App() {
         );
         if (matched) {
           const currentDbEmail = matched.user_email;
-          if (!currentDbEmail || currentDbEmail.startsWith('guest-') || currentDbEmail.includes('@divido.app')) {
+          if (!currentDbEmail || currentDbEmail.startsWith('guest-') || currentDbEmail.includes('@fussky.test') || currentDbEmail.includes('@divido.app')) {
             toUpdateIds.push(matched.id);
           }
         }
@@ -2011,7 +2011,7 @@ function App() {
       } else {
         if (import.meta.env.DEV && localStorage.getItem('fussky_e2e_testing') === 'true' && localStorage.getItem('fussky_force_logged_out') !== 'true') {
           setIsAuthenticated(true);
-          setUserEmail(localStorage.getItem('fussky_mock_email') || 'e2e-test-guest@divido.app');
+          setUserEmail(localStorage.getItem('fussky_mock_email') || 'e2e-test-guest@fussky.test');
         } else {
           const guestEmail = localStorage.getItem('fussky_email');
           if (guestEmail && guestEmail.startsWith('guest-')) {
@@ -2056,7 +2056,7 @@ function App() {
         localStorage.setItem('fussky_authenticated', 'true');
       } else if (import.meta.env.DEV && localStorage.getItem('fussky_e2e_testing') === 'true' && localStorage.getItem('fussky_force_logged_out') !== 'true') {
         setIsAuthenticated(true);
-        setUserEmail(localStorage.getItem('fussky_mock_email') || 'e2e-test-guest@divido.app');
+        setUserEmail(localStorage.getItem('fussky_mock_email') || 'e2e-test-guest@fussky.test');
       } else {
         const guestEmail = localStorage.getItem('fussky_email');
         if (guestEmail && guestEmail.startsWith('guest-')) {
@@ -2847,7 +2847,7 @@ function App() {
           const spots = parseInviteParam(inviteRaw);
           const cleanInviteUrl = () => {
             const cleanUrl = window.location.protocol + '//' + window.location.host + window.location.pathname;
-            window.history.replaceState({ _divido: true, uiState: { view: 'summary', selectedId: null } }, '', cleanUrl);
+            window.history.replaceState({ _fussky: true, uiState: { view: 'summary', selectedId: null } }, '', cleanUrl);
           };
 
           if (spots.length === 0) {
@@ -3033,7 +3033,7 @@ function App() {
           try { localStorage.removeItem('fussky_pending_join'); } catch { /* ignore */ }
           try {
             const cleanUrl = window.location.protocol + '//' + window.location.host + window.location.pathname;
-            window.history.replaceState({ _divido: true, uiState: { view: 'summary', selectedId: null } }, '', cleanUrl);
+            window.history.replaceState({ _fussky: true, uiState: { view: 'summary', selectedId: null } }, '', cleanUrl);
           } catch { /* ignore */ }
           return;
         }
@@ -3089,7 +3089,7 @@ function App() {
               wasRemoved = removedAt >= 0 && removedAt > rejoinedAt;
             } catch { /* can't tell: fall through to the confirm card */ }
             const cleanUrl = window.location.protocol + '//' + window.location.host + window.location.pathname;
-            window.history.replaceState({ _divido: true, uiState: { view: 'summary', selectedId: null } }, '', cleanUrl);
+            window.history.replaceState({ _fussky: true, uiState: { view: 'summary', selectedId: null } }, '', cleanUrl);
             if (wasRemoved) {
               localStorage.removeItem('fussky_pending_join');
               setToastMsg('You were removed from ' + (groupData.name || 'this group') + ' by the admin. Ask them to add you back.');
@@ -3118,7 +3118,7 @@ function App() {
             // Seed a HOME base entry (not an empty one) so a back-swipe from the
             // group you just entered/claimed goes to the home screen instead of
             // exiting the app. The detail entry is pushed on top by the history sync.
-            window.history.replaceState({ _divido: true, uiState: { view: 'summary', selectedId: null } }, '', cleanUrl);
+            window.history.replaceState({ _fussky: true, uiState: { view: 'summary', selectedId: null } }, '', cleanUrl);
             return;
           }
 
@@ -3163,7 +3163,7 @@ function App() {
             // Seed a HOME base entry (not an empty one) so a back-swipe from the
             // group you just entered/claimed goes to the home screen instead of
             // exiting the app. The detail entry is pushed on top by the history sync.
-            window.history.replaceState({ _divido: true, uiState: { view: 'summary', selectedId: null } }, '', cleanUrl);
+            window.history.replaceState({ _fussky: true, uiState: { view: 'summary', selectedId: null } }, '', cleanUrl);
             return;
           }
         }
@@ -3241,7 +3241,7 @@ function App() {
       setSwOauthError(check.reason);
     }
     setShowSplitwiseImport(true);
-    window.history.replaceState({ _divido: true, uiState: { view: 'summary', selectedId: null } }, '', '/');
+    window.history.replaceState({ _fussky: true, uiState: { view: 'summary', selectedId: null } }, '', '/');
   }, []);
 
   // Splitwise OAuth native callback: Splitwise's in-app-browser bounces to our
@@ -3345,7 +3345,7 @@ function App() {
           if (!checkIfDemoMode() && isAuthenticated) {
             try {
               const { data: { session } } = await supabase.auth.getSession();
-              const myEmail = session?.user?.email || (import.meta.env.DEV && localStorage.getItem('fussky_e2e_testing') === 'true' ? localStorage.getItem('fussky_mock_email') || 'e2e-test-guest@divido.app' : null);
+              const myEmail = session?.user?.email || (import.meta.env.DEV && localStorage.getItem('fussky_e2e_testing') === 'true' ? localStorage.getItem('fussky_mock_email') || 'e2e-test-guest@fussky.test' : null);
               if (myEmail) {
                 await supabase
                   .from('group_members')
@@ -4240,7 +4240,7 @@ function App() {
     try { localStorage.removeItem('fussky_pending_join'); } catch { /* ignore */ }
     try {
       const cleanUrl = window.location.protocol + '//' + window.location.host + window.location.pathname;
-      window.history.replaceState({ _divido: true, uiState: { view: 'summary', selectedId: null } }, '', cleanUrl);
+      window.history.replaceState({ _fussky: true, uiState: { view: 'summary', selectedId: null } }, '', cleanUrl);
     } catch { /* ignore */ }
     setInviteLandingRaw(null);
     setInviteLandingRows([]);
@@ -4481,7 +4481,7 @@ function App() {
     claimInProgressRef.current = true;
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      const myEmail = session?.user?.email || (import.meta.env.DEV && localStorage.getItem('fussky_e2e_testing') === 'true' ? localStorage.getItem('fussky_mock_email') || 'e2e-test-guest@divido.app' : null);
+      const myEmail = session?.user?.email || (import.meta.env.DEV && localStorage.getItem('fussky_e2e_testing') === 'true' ? localStorage.getItem('fussky_mock_email') || 'e2e-test-guest@fussky.test' : null);
 
       const activeEmail = myEmail;
       if (!activeEmail) {
@@ -4719,7 +4719,7 @@ function App() {
       // Seed a HOME base entry (not an empty one) so a back-swipe from the
       // group you just entered/claimed goes to the home screen instead of
       // exiting the app. The detail entry is pushed on top by the history sync.
-      window.history.replaceState({ _divido: true, uiState: { view: 'summary', selectedId: null } }, '', cleanUrl);
+      window.history.replaceState({ _fussky: true, uiState: { view: 'summary', selectedId: null } }, '', cleanUrl);
     }
   };
 
@@ -5063,7 +5063,7 @@ function App() {
                 // overlay lands on the group detail screen instead of jumping all
                 // the way back to the home screen.
                 const midState = { ...getUiState(), view: 'detail', selectedId: gid, showFriendsList: false };
-                window.history.pushState({ _divido: true, uiState: midState }, '');
+                window.history.pushState({ _fussky: true, uiState: midState }, '');
                 try { sessionStorage.setItem('fussky_ui_state', JSON.stringify(midState)); } catch {}
               }
               setView('detail');
@@ -6013,7 +6013,7 @@ function App() {
                 // Seed a HOME base entry (not an empty one) so a back-swipe from the
             // group you just entered/claimed goes to the home screen instead of
             // exiting the app. The detail entry is pushed on top by the history sync.
-            window.history.replaceState({ _divido: true, uiState: { view: 'summary', selectedId: null } }, '', cleanUrl);
+            window.history.replaceState({ _fussky: true, uiState: { view: 'summary', selectedId: null } }, '', cleanUrl);
               }}
               style={{
                 position: 'absolute',
@@ -6222,7 +6222,7 @@ function App() {
                   setSubmittingLinkRequest(true);
                   try {
                     const { data: { session } } = await supabase.auth.getSession();
-                    const myEmail = session?.user?.email || (import.meta.env.DEV && localStorage.getItem('fussky_e2e_testing') === 'true' ? localStorage.getItem('fussky_mock_email') || 'e2e-test-guest@divido.app' : null);
+                    const myEmail = session?.user?.email || (import.meta.env.DEV && localStorage.getItem('fussky_e2e_testing') === 'true' ? localStorage.getItem('fussky_mock_email') || 'e2e-test-guest@fussky.test' : null);
                     if (!myEmail) {
                       // Not signed in yet — save the invite intent and go to Google.
                       // On return the claim card reappears so they can join as new.
@@ -6327,7 +6327,7 @@ function App() {
                   } finally {
                     setSubmittingLinkRequest(false);
                     const cleanUrl = window.location.protocol + '//' + window.location.host + window.location.pathname;
-                    window.history.replaceState({ _divido: true, uiState: { view: 'summary', selectedId: null } }, '', cleanUrl);
+                    window.history.replaceState({ _fussky: true, uiState: { view: 'summary', selectedId: null } }, '', cleanUrl);
                   }
                 }}
                 className="hover-up-mini"
@@ -7513,7 +7513,7 @@ function App() {
                 if (selectedId && selectedId !== 'STANDALONE') {
                   try {
                     const { data: { session } } = await supabase.auth.getSession();
-                    const myEmail = session?.user?.email || (import.meta.env.DEV && localStorage.getItem('fussky_e2e_testing') === 'true' ? localStorage.getItem('fussky_mock_email') || 'e2e-test-guest@divido.app' : null);
+                    const myEmail = session?.user?.email || (import.meta.env.DEV && localStorage.getItem('fussky_e2e_testing') === 'true' ? localStorage.getItem('fussky_mock_email') || 'e2e-test-guest@fussky.test' : null);
 
                     const searchName = me + ' (Left)';
                     const { data: matched } = await supabase
