@@ -4,6 +4,7 @@ import { Login } from './components/Login';
 import { supabase } from './lib/supabaseClient';
 import { signInWithGoogle } from './lib/googleSignIn';
 import { getPublicOrigin } from './lib/publicUrl';
+import { canUseNativeShare } from './lib/nativeShare';
 import { buildReminderLink, NON_GROUP_OPEN_PARAM } from './lib/reminderLink';
 import { Sidebar } from './components/Sidebar';
 import { GroupDetail } from './components/GroupDetail';
@@ -237,7 +238,7 @@ function App() {
     const link = `${getPublicOrigin()}/?joinGroupId=${selectedId || 'STANDALONE'}`;
     const grp = groups.find((g) => String(g.id) === String(selectedId));
     const grpName = grp?.name;
-    if (typeof navigator !== 'undefined' && (navigator as any).share) {
+    if (canUseNativeShare()) {
       try {
         await (navigator as any).share({
           title: grpName ? `Join "${grpName}" on Fussky` : 'Join my group on Fussky',
@@ -1243,7 +1244,7 @@ function App() {
       ? `${baseMsg}\n\nUPI: ${myUpi}`
       : baseMsg;
 
-    const nativeShare = typeof navigator !== 'undefined' && (navigator as any).share;
+    const nativeShare = canUseNativeShare();
 
     // Keep the mobile keyboard from popping up over the modal. After the share
     // sheet closes the browser tries to refocus the last settle amount input,
@@ -1683,7 +1684,7 @@ function App() {
     const link = `${getPublicOrigin()}/?joinGroupId=${gid}`;
     const shareText = `Open our shared expenses on Fussky 💸`;
     // Prefer the phone's native share sheet (WhatsApp, etc.) with the FULL link.
-    if (typeof navigator !== 'undefined' && (navigator as any).share) {
+    if (canUseNativeShare()) {
       try {
         await (navigator as any).share({ title: 'Fussky — shared expenses', text: shareText, url: link });
         return;
@@ -4874,7 +4875,7 @@ function App() {
               // link + native share sheet as the in-group Remind action.
               const inviteLink = `${getPublicOrigin()}/?joinGroupId=${g.id}`;
               const shareText = groupInviteMessage(names, g.name);
-              if (typeof navigator !== 'undefined' && (navigator as any).share) {
+              if (canUseNativeShare()) {
                 try {
                   await (navigator as any).share({
                     title: g.name ? `Join "${g.name}" on Fussky` : 'Join my group on Fussky',
@@ -4919,7 +4920,7 @@ function App() {
               const shareTitle = coveredGroupIds.length > 1
                 ? 'Join my groups on Fussky'
                 : `Join ${groupNames[0] || 'my group'} on Fussky`;
-              if (typeof navigator !== 'undefined' && (navigator as any).share) {
+              if (canUseNativeShare()) {
                 try {
                   await (navigator as any).share({ title: shareTitle, text: shareText, url });
                 } catch {
@@ -5134,11 +5135,20 @@ function App() {
                 groupId: null,
               });
               const shareText = `Hey ${clean}! Just a reminder to settle up on Fussky 💸`;
-              if (typeof navigator !== 'undefined' && (navigator as any).share) {
+              if (canUseNativeShare()) {
                 try {
                   await (navigator as any).share({ title: 'Settle up on Fussky', text: shareText, url: getPublicOrigin() });
                 } catch { /* dismissed */ }
+                return;
               }
+              // Computer: copy the message instead.
+              try {
+                await navigator.clipboard.writeText(`${shareText}\n${getPublicOrigin()}`);
+                setToastMsg('Reminder copied — send it to them 📋');
+              } catch {
+                setToastMsg(getPublicOrigin());
+              }
+              setTimeout(() => setToastMsg(null), 3000);
             }}
           />
         ) : (
@@ -5341,7 +5351,7 @@ function App() {
 
               // Mobile: open the phone's own share sheet directly (all apps),
               // no in-app card. Runs inside the tap, so the browser permits it.
-              if (typeof navigator !== 'undefined' && (navigator as any).share) {
+              if (canUseNativeShare()) {
                 try {
                   await (navigator as any).share({
                     title: grpName ? `Join "${grpName}" on Fussky` : 'Join my group on Fussky',
@@ -5363,7 +5373,7 @@ function App() {
               const shareText = `Hey ${shown(memberName)}! Rejoin ${grpName ? `"${grpName}"` : 'our group'} on Fussky 💸`;
               // `silent` (re-add from the friend list) just reactivates them to
               // pending — no share sheet, no rejoin-link fallback popup.
-              const nativeShare = !silent && typeof navigator !== 'undefined' && (navigator as any).share;
+              const nativeShare = !silent && canUseNativeShare();
 
               // Fire the phone's own share sheet FIRST — the awaited DB
               // reactivation below would otherwise consume the tap's activation.
@@ -5445,7 +5455,7 @@ function App() {
               const inviteLink = `${getPublicOrigin()}/?joinGroupId=${selectedId}`;
               const shareText = `Hey! Join ${grpName ? `"${grpName}"` : 'our group'} on Fussky to split expenses 💸`;
 
-              if (typeof navigator !== 'undefined' && (navigator as any).share) {
+              if (canUseNativeShare()) {
                 try {
                   await (navigator as any).share({
                     title: grpName ? `Join "${grpName}" on Fussky` : 'Join my group on Fussky',

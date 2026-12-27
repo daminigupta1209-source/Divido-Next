@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { canUseNativeShare } from '../lib/nativeShare';
 import { useCopyFeedback } from '../hooks/useCopyFeedback';
 
 interface UpiSectionProps {
@@ -217,7 +218,7 @@ export const UpiSection: React.FC<UpiSectionProps> = ({
           <button
             type="button"
             onClick={() => {
-              if (navigator.share) {
+              if (canUseNativeShare()) {
                 navigator.share({
                   title: `Pay ${userName || ''} on Fussky`,
                   // No upi:// link: UPI apps decline link-launched payments to a personal UPI ID.

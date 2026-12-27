@@ -4,6 +4,7 @@ import { Group, Expense } from '../lib/types';
 import { escManager } from '../lib/escManager';
 import { ShareGrid } from './ShareGrid';
 import { getPublicOrigin } from '../lib/publicUrl';
+import { canUseNativeShare } from '../lib/nativeShare';
 
 export interface UnregisteredMemberShare {
   name: string;
@@ -111,7 +112,7 @@ export const PostExpenseShareSheet: React.FC<PostExpenseShareSheetProps> = ({
   const shareText = generateShareText();
   const encodedMsg = encodeURIComponent(shareText);
 
-  const canNativeShare = typeof navigator !== 'undefined' && !!(navigator as any).share;
+  const canNativeShare = canUseNativeShare();
   const handleNativeShare = async () => {
     try {
       await (navigator as any).share({

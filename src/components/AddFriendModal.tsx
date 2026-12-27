@@ -3,6 +3,7 @@ import { Group, UserMetadata } from '../lib/types';
 import { escManager } from '../lib/escManager';
 import { buildPeopleSuggestions, isValidEmail, shown } from '../lib/identity';
 import { getPublicOrigin } from '../lib/publicUrl';
+import { canUseNativeShare } from '../lib/nativeShare';
 
 interface AddFriendModalProps {
   setShowAddFriendModal: (show: boolean) => void;
@@ -126,7 +127,7 @@ export const AddFriendModal: React.FC<AddFriendModalProps> = ({
   // other app that accepts a link) — the same "all your apps" chooser idea as
   // UPI verify. Falls back to copying the link where Web Share isn't supported
   // (most desktop browsers).
-  const canNativeShare = typeof navigator !== 'undefined' && !!(navigator as any).share;
+  const canNativeShare = canUseNativeShare();
   const handleNativeShare = async () => {
     const shareText = customRejoinLink
       ? `Hey! Rejoin the group ${selectedGroup ? `"${selectedGroup.name}"` : 'our group'} on Fussky 💸`
