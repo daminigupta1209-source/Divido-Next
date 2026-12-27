@@ -231,7 +231,7 @@ function App() {
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [showAddFriendModal, setShowAddFriendModal] = useState<boolean>(() => !!initialSavedState?.showAddFriendModal);
   const [showFriendsList, setShowFriendsList] = useState<boolean>(() => !!initialSavedState?.showFriendsList);
-  const [addFriendShareOnly, setAddFriendShareOnly] = useState<boolean>(false);
+  const [addFriendShareOnly, setAddFriendShareOnly] = useState<boolean>(() => !!initialSavedState?.addFriendBox?.shareOnly);
   // Prefer the phone's native share sheet (all apps open directly). Only fall
   // back to the in-app share popup when the device has no Web Share (desktop).
   const openGroupShareLink = async () => {
@@ -525,8 +525,16 @@ function App() {
   const [headerNameError, setHeaderNameError] = useState('');
 
   const [showInfo, setShowInfo] = useState(false);
-  const [activeReminderName, setActiveReminderName] = useState<string | null>(null);
-  const [activeRejoinLink, setActiveRejoinLink] = useState<string | null>(null);
+  const [activeReminderName, setActiveReminderName] = useState<string | null>(() => initialSavedState?.addFriendBox?.reminderName ?? null);
+  const [activeRejoinLink, setActiveRejoinLink] = useState<string | null>(() => initialSavedState?.addFriendBox?.rejoinLink ?? null);
+  // However the Add friend / share box was closed (its buttons, Esc or Back),
+  // forget what it was sharing so the next one opens fresh.
+  useEffect(() => {
+    if (showAddFriendModal) return;
+    setAddFriendShareOnly(false);
+    setActiveReminderName(null);
+    setActiveRejoinLink(null);
+  }, [showAddFriendModal]);
   const [mobileShowGroupOptionsMenu, setMobileShowGroupOptionsMenu] = useState(false);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [showNotifPanel, setShowNotifPanel] = useState(false);
@@ -657,6 +665,9 @@ function App() {
     showExpModal,
     showSettleModal,
     showAddFriendModal,
+    // Which version of that box is open, so a refresh brings back the share box
+    // rather than the blank Add Friends form.
+    addFriendBox: { shareOnly: addFriendShareOnly, reminderName: activeReminderName, rejoinLink: activeRejoinLink },
     showGroupSettleList,
     showMembersHealth,
     netPayablePopup,
@@ -720,6 +731,9 @@ function App() {
         setShowExpModal(!!ui.showExpModal);
         setShowSettleModal(!!ui.showSettleModal);
         setShowAddFriendModal(!!ui.showAddFriendModal);
+        setAddFriendShareOnly(!!ui.addFriendBox?.shareOnly);
+        setActiveReminderName(ui.addFriendBox?.reminderName ?? null);
+        setActiveRejoinLink(ui.addFriendBox?.rejoinLink ?? null);
         setShowGroupSettleList(!!ui.showGroupSettleList);
         setShowMembersHealth(!!ui.showMembersHealth);
         setNetPayablePopup(ui.netPayablePopup || null);
@@ -5470,6 +5484,7 @@ function App() {
 
               setActiveReminderName(null);
               setActiveRejoinLink(null);
+              setAddFriendShareOnly(true);
               setShowAddFriendModal(true);
             }}
             onWriteOff={(memberName: string) => { if (selectedId && selectedId !== 'STANDALONE') performWriteOff(selectedId, memberName); }}

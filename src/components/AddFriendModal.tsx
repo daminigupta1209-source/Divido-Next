@@ -215,6 +215,8 @@ export const AddFriendModal: React.FC<AddFriendModalProps> = ({
 
   const [invited, setInvited] = useState(!!shareOnly);
   const [confirmedNames, setConfirmedNames] = useState<string[]>([]);
+  // Reminding someone who is already a pending member: nobody was just added.
+  const isReminder = !!targetReminderName && !customRejoinLink;
 
   useEffect(() => {
     const unregister = escManager.register(() => setShowAddFriendModal(false));
@@ -472,10 +474,11 @@ export const AddFriendModal: React.FC<AddFriendModalProps> = ({
               <p style={{ margin: '0 0 4px 0', fontSize: '13px', fontWeight: 600, color: '#10B981', textAlign: 'center' }}>
                 {confirmedNames.length === 0
                   ? `🔗 Share ${selectedGroup ? `"${selectedGroup.name}"` : 'group'} link`
+                  : isReminder ? `🔔 Remind ${shown(targetReminderName as string)} to join`
                   : customRejoinLink ? `🎉 ${confirmedNames.join(', ')} Invited!` : `🎉 ${confirmedNames.join(', ')} Added!`}
               </p>
               <p style={{ margin: '0 0 16px 0', fontSize: '11px', fontWeight: 700, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.5px', textAlign: 'center' }}>
-                {confirmedNames.length === 0 ? 'Friends join by claiming their name' : "They're in the group. Share a link only if you want them on the app too."}
+                {confirmedNames.length === 0 ? 'Friends join by claiming their name' : isReminder ? "They're already in the group. Send the link so they can join on the app." : "They're in the group. Share a link only if you want them on the app too."}
               </p>
               {canNativeShare && (
                 <button
